@@ -179,11 +179,12 @@ class DeviceWizard(Script):
             if hasattr(prefix, "get_available_ips"):
                 available_ips = prefix.get_available_ips()
 
-            if not available_ips:
+            next_ip = next(iter(available_ips), None) if available_ips else None
+
+            if next_ip is None:
                 self.log_failure(f"El prefijo {prefix} no tiene direcciones IP libres disponibles.")
                 raise AbortScript(f"Prefijo {prefix} agotado.")
 
-            next_ip = available_ips[0]
             mask = str(prefix).split("/")[-1] if "/" in str(prefix) else "24"
             ip_str = f"{next_ip}/{mask}"
             self.log_info(f"Auto-reservada próxima IP libre: {ip_str}")

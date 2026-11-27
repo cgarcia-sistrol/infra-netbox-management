@@ -5,6 +5,7 @@ from netbox_automation.custom_scripts import (
     DeviceWizard,
     IPAMQuickAllocate,
     DeviceLifecycle,
+    SiteNetworkWizard,
 )
 from netbox_automation.custom_scripts.base import (
     Site,
@@ -13,6 +14,9 @@ from netbox_automation.custom_scripts.base import (
     Device,
     Interface,
     Prefix,
+    VLAN,
+    VLANGroup,
+    Role,
     Cable,
     AbortScript,
 )
@@ -123,6 +127,28 @@ class TestIPAMQuickAllocate(unittest.TestCase):
         with self.assertRaises(AbortScript):
             self.allocator.run(data, commit=False)
 
+    def test_run_with_ipset_like_generator(self):
+        """Verifica compatibilidad con objetos tipo netaddr.IPSet (iterables no indexables)."""
+        class MockIPSet:
+            def __iter__(self):
+                yield "100.96.0.1"
+                yield "100.96.0.2"
+
+        class IPSetPrefix(Prefix):
+            def get_available_ips(self):
+                return MockIPSet()
+
+        prefix = IPSetPrefix(prefix="100.96.0.0/16")
+        data = {
+            "prefix": prefix,
+            "purpose": "NAT Red OT ALM",
+            "status": "reserved",
+        }
+        res = self.allocator.run(data, commit=True)
+        self.assertIn("100.96.0.1/16", res)
+        logs = [l["message"] for l in self.allocator.logs]
+        self.assertTrue(any("100.96.0.1/16" in m for m in logs))
+
 
 class TestDeviceLifecycle(unittest.TestCase):
     """Pruebas para el asistente DeviceLifecycle."""
@@ -185,6 +211,66 @@ class TestDeviceLifecycle(unittest.TestCase):
         res = self.lifecycle.run(data, commit=True)
         self.assertTrue(self.device._deleted)
         self.assertIn("purgado definitivamente", res)
+
+
+class TestSiteNetworkWizard(unittest.TestCase):
+    """Pruebas para el asistente SiteNetworkWizard."""
+
+    def setUp(self):
+        self.wizard = SiteNetworkWizard()
+        self.site = Site(name="Delegación Almería", slug="delegacion-almeria")
+
+    def test_metadata_and_form_fields(self):
+        """Verifica metadatos y campos del formulario NetBox."""
+        self.assertIn("[IPAM] Aprovisionamiento de Red de Sede", SiteNetworkWizard.Meta.name)
+        self.assertFalse(SiteNetworkWizard.Meta.commit_default)
+        self.assertTrue(hasattr(SiteNetworkWizard, "site"))
+        self.assertTrue(hasattr(SiteNetworkWizard, "second_octet"))
+        self.assertTrue(hasattr(SiteNetworkWizard, "create_container"))
+        self.assertTrue(hasattr(SiteNetworkWizard, "create_vlan_group"))
+        self.assertTrue(hasattr(SiteNetworkWizard, "mgmt_mask"))
+
+    def test_run_dry_run(self):
+        """Prueba simulación (dry-run) sin persistir cambios."""
+        data = {
+            "site": self.site,
+            "second_octet": 155,
+            "create_container": True,
+            "create_vlan_group": True,
+            "mgmt_mask": "/25",
+        }
+        res = self.wizard.run(data, commit=False)
+        self.assertIn("SIMULACIÓN (DRY-RUN)", res)
+        self.assertIn("10.155.0.0/16", res)
+        self.assertIn("VLANs=9", res)
+        self.assertIn("Subredes=9", res)
+
+        logs = [log["message"] for log in self.wizard.logs]
+        self.assertTrue(any("SIMULACIÓN (DRY-RUN)" in m for m in logs))
+        self.assertTrue(any("[DRY-RUN] Se crearía contenedor 10.155.0.0/16" in m for m in logs))
+        self.assertTrue(any("VLAN-GROUP-DELEGACION-ALMERIA" in m for m in logs))
+
+    def test_run_commit_production(self):
+        """Prueba aprovisionamiento en producción (commit=True)."""
+        data = {
+            "site": self.site,
+            "second_octet": 155,
+            "create_container": True,
+            "create_vlan_group": True,
+            "mgmt_mask": "/25",
+        }
+        res = self.wizard.run(data, commit=True)
+        self.assertIn("PRODUCCIÓN", res)
+        self.assertIn("Contenedor=10.155.0.0/16", res)
+        self.assertIn("VLAN Group=VLAN-GROUP-DELEGACION-ALMERIA", res)
+        self.assertIn("VLANs=9", res)
+        self.assertIn("Subredes=9", res)
+
+        logs = [log["message"] for log in self.wizard.logs]
+        self.assertTrue(any("PRODUCCIÓN" in m for m in logs))
+        self.assertTrue(any("Contenedor 10.155.0.0/16 creado con éxito" in m for m in logs))
+        self.assertTrue(any("Subred 10.155.10.0/24 (VLAN 10) creada" in m for m in logs))
+        self.assertTrue(any("Subred 10.155.17.0/25 (VLAN 80) creada" in m for m in logs))
 
 
 if __name__ == "__main__":

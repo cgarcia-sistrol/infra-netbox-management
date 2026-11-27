@@ -149,6 +149,7 @@ Este playbook documenta la operativa de los asistentes unificados desarrollados 
 <div class="doc-section-title">2. Acceso y Uso en la GUI de NetBox</div>
 
 Los asistentes se encuentran accesibles para usuarios autenticados en el menú lateral o superior de NetBox:
+
 > **Ruta en NetBox**: `Customization` &gt; `Scripts` (o `Operations` &gt; `Scripts` según versión).
 
 <div class="doc-callout-teal">
@@ -161,6 +162,8 @@ Los asistentes se encuentran accesibles para usuarios autenticados en el menú l
 </div>
 
 ---
+
+º
 
 <div class="doc-section-title">3. Detalle Operativo por Asistente</div>
 
@@ -247,4 +250,3 @@ Los asistentes se encuentran operativos y agrupados por dominio funcional en:
 - 🔄 **dcim_02_device_lifecycle**: [https://netbox.infra.edison.es/extras/scripts/5/](https://netbox.infra.edison.es/extras/scripts/5/)
 - 🌐 **ipam_01_quick_allocate**: [https://netbox.infra.edison.es/extras/scripts/6/](https://netbox.infra.edison.es/extras/scripts/6/)
 - 📋 **Catálogo Completo**: [https://netbox.infra.edison.es/extras/scripts/](https://netbox.infra.edison.es/extras/scripts/)
-

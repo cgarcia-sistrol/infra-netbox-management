@@ -1,13 +1,14 @@
 """Motor genérico y reutilizable de aprovisionamiento de cables en NetBox.
 
 Permite procesar especificaciones de cableado L1/L2 desde ficheros declarativos
-de cualquier sede, resolviendo interfaces, validando precondiciones e ingestando
-cables de forma estrictamente idempotente.
+de cualquier sede, resolviendo dispositivos e interfaces, validando precondiciones
+e ingestando cables de forma estrictamente idempotente.
 """
 
 import json
 import logging
 import os
+import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple, Union
 
@@ -16,8 +17,14 @@ from netbox_core.client import NetBoxClient
 logger = logging.getLogger(__name__)
 
 
+def _slugify(value: str) -> str:
+    """Convierte un nombre en un slug válido para NetBox."""
+    slug = re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")
+    return slug or "generic"
+
+
 class CableProvisioner:
-    """Aprovisionador genérico de cableado e interfaces en NetBox."""
+    """Aprovisionador genérico de cableado, dispositivos auxiliares e interfaces en NetBox."""
 
     def __init__(self, client: Optional[NetBoxClient] = None):
         self.client = client or NetBoxClient()
@@ -43,6 +50,8 @@ class CableProvisioner:
         cache_key = f"{site_name}:{device_name}" if site_name else device_name
         if cache_key in self._device_cache:
             return self._device_cache[cache_key]
+        if device_name in self._device_cache:
+            return self._device_cache[device_name]
 
         params: Dict[str, Any] = {"name": device_name}
         res = self.client.get("dcim/devices", params=params)
@@ -58,7 +67,118 @@ class CableProvisioner:
 
         device = results[0]
         self._device_cache[cache_key] = device
+        self._device_cache[device_name] = device
         return device
+
+    def _ensure_manufacturer(self, name: str) -> int:
+        """Obtiene o crea un fabricante (Manufacturer) en NetBox."""
+        res = self.client.get("dcim/manufacturers", params={"name": name})
+        results = res.get("results", [])
+        if results:
+            return results[0]["id"]
+        created = self.client.post("dcim/manufacturers", {"name": name, "slug": _slugify(name)})
+        return created["id"]
+
+    def _ensure_device_type(self, manufacturer_id: int, model: str) -> int:
+        """Obtiene o crea un modelo de dispositivo (DeviceType) en NetBox."""
+        res = self.client.get("dcim/device-types", params={"model": model})
+        results = res.get("results", [])
+        if results:
+            return results[0]["id"]
+        created = self.client.post(
+            "dcim/device-types",
+            {
+                "manufacturer": manufacturer_id,
+                "model": model,
+                "slug": _slugify(model),
+                "u_height": 0,
+            },
+        )
+        return created["id"]
+
+    def _resolve_site_id(self, site_name: str) -> int:
+        """Resuelve el ID de una sede (Site) por su nombre."""
+        res = self.client.get("dcim/sites", params={"name": site_name})
+        results = res.get("results", [])
+        if not results:
+            raise ValueError(f"Sede no encontrada en NetBox: '{site_name}'")
+        return results[0]["id"]
+
+    def _resolve_role_id(self, role_name: str) -> int:
+        """Resuelve el ID de un rol de dispositivo (DeviceRole) por su nombre."""
+        res = self.client.get("dcim/device-roles", params={"name": role_name})
+        results = res.get("results", [])
+        if not results:
+            raise ValueError(f"Rol de dispositivo no encontrado en NetBox: '{role_name}'")
+        return results[0]["id"]
+
+    def ensure_devices(
+        self,
+        devices_spec: List[Dict[str, Any]],
+        default_site: Optional[str] = None,
+        dry_run: bool = False,
+    ) -> List[Dict[str, Any]]:
+        """Garantiza la pre-existencia de dispositivos auxiliares/genéricos declarados."""
+        actions: List[Dict[str, Any]] = []
+
+        for idx, item in enumerate(devices_spec, start=1):
+            dev_name = item.get("name")
+            dev_site = item.get("site") or default_site
+            role_name = item.get("role", "Switch")
+            mfg_name = item.get("manufacturer", "Generic")
+            dt_model = item.get("device_type", "Generic Unmanaged Switch")
+            status = item.get("status", "active")
+            desc = item.get("description", "")
+
+            if not dev_name or not dev_site:
+                continue
+
+            try:
+                existing = self.get_device(dev_name, site_name=dev_site)
+                actions.append({
+                    "action": "EXISTS",
+                    "device": dev_name,
+                    "site": dev_site,
+                    "id": existing["id"],
+                })
+            except ValueError:
+                if dry_run:
+                    synthetic_dev = {"id": -(100 + idx), "name": dev_name, "site": {"name": dev_site}}
+                    self._device_cache[dev_name] = synthetic_dev
+                    self._device_cache[f"{dev_site}:{dev_name}"] = synthetic_dev
+                    actions.append({
+                        "action": "PLANNED_CREATE",
+                        "device": dev_name,
+                        "site": dev_site,
+                        "manufacturer": mfg_name,
+                        "device_type": dt_model,
+                        "role": role_name,
+                    })
+                else:
+                    site_id = self._resolve_site_id(dev_site)
+                    role_id = self._resolve_role_id(role_name)
+                    mfg_id = self._ensure_manufacturer(mfg_name)
+                    dt_id = self._ensure_device_type(mfg_id, dt_model)
+
+                    payload = {
+                        "name": dev_name,
+                        "site": site_id,
+                        "role": role_id,
+                        "device_type": dt_id,
+                        "status": status,
+                        "description": desc,
+                    }
+                    new_dev = self.client.post("dcim/devices", payload)
+                    self._device_cache[dev_name] = new_dev
+                    self._device_cache[f"{dev_site}:{dev_name}"] = new_dev
+                    actions.append({
+                        "action": "CREATED",
+                        "device": dev_name,
+                        "site": dev_site,
+                        "id": new_dev.get("id"),
+                    })
+
+        return actions
 
     def resolve_interface(
         self,
@@ -74,6 +194,11 @@ class CableProvisioner:
 
         dev = self.get_device(device_name, site_name=site_name)
         dev_id = dev["id"]
+
+        if dev_id < 0:
+            raise ValueError(
+                f"Interfaz '{intf_name}' pendiente de creación en dispositivo planificado '{device_name}'"
+            )
 
         res = self.client.get("dcim/interfaces", params={"device_id": dev_id, "name": intf_name})
         results = res.get("results", [])
@@ -149,10 +274,12 @@ class CableProvisioner:
     ) -> Dict[str, Any]:
         """Procesa y ejecuta la provisión completa de cables a partir de la especificación."""
         site_name = spec.get("site")
-        ensure_spec = spec.get("ensure_interfaces", [])
+        ensure_devs_spec = spec.get("ensure_devices", [])
+        ensure_intfs_spec = spec.get("ensure_interfaces", [])
         cables_spec = spec.get("cables", [])
 
         summary: Dict[str, List[Dict[str, Any]]] = {
+            "devices_ensured": [],
             "interfaces_ensured": [],
             "created": [],
             "skipped": [],
@@ -160,10 +287,16 @@ class CableProvisioner:
             "errors": [],
         }
 
+        # 0. Asegurar dispositivos requeridos (ej. switches OT genéricos)
+        if ensure_devs_spec:
+            summary["devices_ensured"] = self.ensure_devices(
+                ensure_devs_spec, default_site=site_name, dry_run=dry_run
+            )
+
         # 1. Asegurar interfaces requeridas
-        if ensure_spec:
+        if ensure_intfs_spec:
             summary["interfaces_ensured"] = self.ensure_interfaces(
-                ensure_spec, site_name=site_name, dry_run=dry_run
+                ensure_intfs_spec, site_name=site_name, dry_run=dry_run
             )
 
         # 2. Procesar cada cable

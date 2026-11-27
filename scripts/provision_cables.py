@@ -30,7 +30,7 @@ def parse_args():
     parser.add_argument(
         "--dry-run",
         action="store_true",
-        help="Simula la ejecución validando interfaces sin crear cables en NetBox.",
+        help="Simula la ejecución validando dispositivos e interfaces sin crear objetos en NetBox.",
     )
     parser.add_argument(
         "-v",
@@ -46,6 +46,16 @@ def print_summary(summary: dict, is_dry_run: bool):
     print(f"\n{'='*70}")
     print(f"       RESUMEN DE APROVISIONAMIENTO DE CABLES [{mode_str}]")
     print(f"{'='*70}")
+
+    devs_ensured = summary.get("devices_ensured", [])
+    if devs_ensured:
+        print(f"\n[*] Dispositivos Auxiliares Verificados / Creados ({len(devs_ensured)}):")
+        for item in devs_ensured:
+            act = item.get("action")
+            dev = item.get("device")
+            site = item.get("site")
+            dev_id = item.get("id", "N/A")
+            print(f"    - [{act:14}] {dev} @ {site} (ID: {dev_id})")
 
     ensured = summary.get("interfaces_ensured", [])
     if ensured:

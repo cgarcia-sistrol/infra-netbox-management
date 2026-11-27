@@ -21,7 +21,7 @@ try:
         MultiObjectVar,
     )
     from dcim.models import Device, DeviceType, DeviceRole, Site, Interface, Cable  # type: ignore
-    from ipam.models import IPAddress, Prefix, VLAN, VRF, Role  # type: ignore
+    from ipam.models import IPAddress, Prefix, VLAN, VLANGroup, VRF, Role  # type: ignore
     from tenancy.models import Tenant  # type: ignore
     from extras.models import Tag  # type: ignore
     try:
@@ -252,10 +252,21 @@ except ImportError:
                 return [ip_clean]
             return []
 
+    class VLANGroup(MockModelBase):  # type: ignore
+        name: str = "Mock VLAN Group"
+        slug: str = "mock-vlan-group"
+        site: Any = None
+        scope_type: Any = None
+        scope_id: Any = None
+        description: str = ""
+
     class VLAN(MockModelBase):  # type: ignore
         vid: int = 10
         name: str = "VLAN_10"
         site: Any = None
+        group: Any = None
+        role: Any = None
+        description: str = ""
 
     class Cable(MockModelBase):  # type: ignore
         termination_a: Any = None

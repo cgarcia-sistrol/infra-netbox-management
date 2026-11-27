@@ -54,6 +54,41 @@ class TestCableProvisioner(unittest.TestCase):
         finally:
             Path(temp_path).unlink()
 
+    def test_ensure_devices_create_in_real_mode(self):
+        # Arrange
+        self.mock_client.get.side_effect = [
+            {"results": []},  # dcim/devices (no existe SW-OT-01)
+            {"results": [{"id": 5, "name": "ArcelorMittal Avilés"}]},  # dcim/sites
+            {"results": [{"id": 2, "name": "Switch"}]},  # dcim/device-roles
+            {"results": []},  # dcim/manufacturers (no existe Generic)
+            {"results": []},  # dcim/device-types (no existe Generic Unmanaged Switch)
+        ]
+        self.mock_client.post.side_effect = [
+            {"id": 10, "name": "Generic", "slug": "generic"},  # manufacturer creado
+            {"id": 30, "model": "Generic Unmanaged Switch", "slug": "generic-unmanaged-switch"},  # device_type creado
+            {"id": 133, "name": "SW-ARC-AVI-OT01"},  # device creado
+        ]
+        spec = [
+            {
+                "name": "SW-ARC-AVI-OT01",
+                "site": "ArcelorMittal Avilés",
+                "role": "Switch",
+                "manufacturer": "Generic",
+                "device_type": "Generic Unmanaged Switch",
+                "status": "active",
+                "description": "Switch OT intermedio",
+            }
+        ]
+
+        # Act
+        actions = self.provisioner.ensure_devices(spec, dry_run=False)
+
+        # Assert
+        self.assertEqual(len(actions), 1)
+        self.assertEqual(actions[0]["action"], "CREATED")
+        self.assertEqual(actions[0]["id"], 133)
+        self.assertEqual(self.mock_client.post.call_count, 3)
+
     def test_ensure_interfaces_existing(self):
         # Arrange
         self.mock_client.get.side_effect = [
