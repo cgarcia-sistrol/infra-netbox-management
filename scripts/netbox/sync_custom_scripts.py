@@ -25,6 +25,7 @@ MANAGED_SCRIPTS = [
     "ipam_01_quick_allocate.py",
     "ipam_02_site_network_wizard.py",
     "vpn_01_b2b_provisioner.py",
+    "sync_freshservice_locations_daily.py",
 ]
 
 
