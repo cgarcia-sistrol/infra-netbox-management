@@ -159,14 +159,14 @@ def main():
         "errors": [],
     }
 
-    # 1. Ingestar Servidor EDISON-SERVER1 en Madrid CPD
+    # 1. Ingestar Servidor VMHOSTHPE en Madrid CPD
     cpd_site = sites.get("Madrid CPD")
     cpd_loc = loc_by_site_name.get((cpd_site["id"], "InterXion-MAD2.321")) if cpd_site else None
     rack_f2r4 = racks.get("F2R4")
     dl360_dt = device_types.get("HPE ProLiant DL360 Gen11")
-    mgmt_role = roles.get("management")
+    hypervisor_role = roles.get("hypervisor")
 
-    server_name = "EDISON-SERVER1"
+    server_name = "VMHOSTHPE"
     server_serial = "CZJD0V03B4"
     if server_name in existing_devices:
         print(f"[EXISTS] Servidor: {server_name}")
@@ -175,7 +175,7 @@ def main():
             payload = {
                 "name": server_name,
                 "device_type": dl360_dt["id"],
-                "role": mgmt_role["id"],
+                "role": hypervisor_role["id"],
                 "site": cpd_site["id"],
                 "location": cpd_loc["id"] if cpd_loc else None,
                 "rack": rack_f2r4["id"] if rack_f2r4 else None,
@@ -183,7 +183,7 @@ def main():
                 "face": "front",
                 "status": "active",
                 "serial": server_serial,
-                "description": "Servidor Sarenet InterXion-MAD2.321 Rack F2R4",
+                "description": "Hipervisor Proxmox Standalone - CPD Madrid (InterXion-MAD2.321 Rack F2R4)",
             }
             d_created = client.post("dcim/devices", payload)
             print(f"[CREATED] Servidor: {server_name} (ID: {d_created['id']})")
