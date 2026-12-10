@@ -26,6 +26,7 @@ MANAGED_SCRIPTS = [
     "ipam_02_site_network_wizard.py",
     "vpn_01_b2b_provisioner.py",
     "sync_freshservice_locations_daily.py",
+    "sync_freshservice_assets_daily.py",
 ]
 
 

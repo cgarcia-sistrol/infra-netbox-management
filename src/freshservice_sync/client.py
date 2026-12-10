@@ -127,3 +127,60 @@ class FreshserviceClient:
         """Actualiza una ubicación existente en Freshservice."""
         data = self._request("PUT", f"locations/{location_id}", json_data=payload)
         return data.get("location", data)
+
+    def get_products(self, per_page: int = 100) -> List[Dict[str, Any]]:
+        """Obtiene todos los productos de Freshservice paginando."""
+        products: List[Dict[str, Any]] = []
+        page = 1
+        while True:
+            data = self._request(
+                "GET",
+                "products",
+                params={"per_page": per_page, "page": page},
+            )
+            batch = data.get("products", [])
+            if not batch:
+                break
+            products.extend(batch)
+            if len(batch) < per_page:
+                break
+            page += 1
+        return products
+
+    def create_product(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        """Crea un producto en Freshservice y devuelve el objeto creado."""
+        data = self._request("POST", "products", json_data=payload)
+        return data.get("product", data)
+
+    def get_assets_by_type(
+        self, asset_type_id: int, include_type_fields: bool = True
+    ) -> List[Dict[str, Any]]:
+        """Obtiene los assets de un asset_type_id paginando (sin per_page por restricción de /assets?query)."""
+        assets: List[Dict[str, Any]] = []
+        page = 1
+        while True:
+            params: Dict[str, Any] = {
+                "query": f'"asset_type_id:{asset_type_id}"',
+                "page": page,
+            }
+            if include_type_fields:
+                params["include"] = "type_fields"
+            data = self._request("GET", "assets", params=params)
+            batch = data.get("assets", [])
+            if not batch:
+                break
+            assets.extend(batch)
+            if len(batch) < 30:
+                break
+            page += 1
+        return assets
+
+    def create_asset(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        """Crea un asset en Freshservice y devuelve el objeto creado."""
+        data = self._request("POST", "assets", json_data=payload)
+        return data.get("asset", data)
+
+    def update_asset(self, display_id: int, payload: Dict[str, Any]) -> Dict[str, Any]:
+        """Actualiza un asset existente en Freshservice usando su display_id."""
+        data = self._request("PUT", f"assets/{display_id}", json_data=payload)
+        return data.get("asset", data)
