@@ -74,7 +74,7 @@ El ecosistema NetBox de Edison Next se divide en **tres repositorios Git desacop
   - `scripts/`: scripts ejecutables de ingesta puntual, provisión de cableado y conciliación Freshservice.
   - `tests/`: suite unitaria `pytest` (mocks y fixtures de validación).
   - `inputs/`: ficheros JSON/CSV de entrada e inventarios de referencia (sin secretos).
-  - `docs/` y `docs/playbooks/`: documentación técnica formal (`INFRA.NETBOX.*`), diagramas `diagram-design` y playbooks operativos.
+  - `docs/` (`arquitectura/`, `guias/`, `planificacion/`, `playbooks/`): documentación técnica formal (`INFRA.NETBOX.*`), diagramas `diagram-design` y playbooks operativos.
   - **GitHub Issues (`#1`–`#16`):** backlog transversal del proyecto (incluyendo requerimientos de infraestructura compartida como el Issue `#16` para `prod` de `netbox-portal`).
 - **Cómo trabajar en local:**
   - Ejecutar siempre en entorno aislado con `uv`:
@@ -109,7 +109,7 @@ El ecosistema NetBox de Edison Next se divide en **tres repositorios Git desacop
 - **Cómo trabajar en local y desplegar:**
   - **Servicio local:** usar **siempre** `./scripts/start.sh` y `./scripts/stop.sh` (prohibido lanzar `netbox_portal.app` como daemon manual o matar con `fuser`/`kill`).
   - **Tests locales antes de push:** `uv run pytest -q`.
-  - **Despliegue:** el push a `stag` compila y despliega automáticamente en `https://portal-stag.infra.edison.es`. Ver detalle paso a paso en [Playbook CI/CD NetBox Portal](playbooks/INFRA.NETBOX.Playbook_CICD_NetBox_Portal_Deployment.md).
+  - **Despliegue:** el push a `stag` compila y despliega automáticamente en `https://portal-stag.infra.edison.es`. Ver detalle paso a paso en [Playbook CI/CD NetBox Portal](../playbooks/INFRA.NETBOX.Playbook_CICD_NetBox_Portal_Deployment.md).
 
 ---
 
@@ -137,9 +137,9 @@ El ecosistema NetBox de Edison Next se divide en **tres repositorios Git desacop
 
 ## 7. Documentación Relacionada
 
-- [Arquitectura del Sistema (LLD)](INFRA.NETBOX.Arquitectura_Sistema.md)
+- [Arquitectura del Sistema (LLD)](../arquitectura/INFRA.NETBOX.Arquitectura_Sistema.md)
 - [Manual Operativo del Equipo](INFRA.NETBOX.Manual_Operativo_Equipo.md)
 - [Procedimiento Maestro de Ingesta y Gestión](INFRA.NETBOX.Procedimiento_Ingesta_Gestion_NetBox.md)
-- [Playbook CI/CD — NetBox Portal](playbooks/INFRA.NETBOX.Playbook_CICD_NetBox_Portal_Deployment.md)
-- [Playbook Asistentes Custom Scripts](playbooks/INFRA.NETBOX.Playbook_Asistentes_Custom_Scripts.md)
-- [Roadmap y Backlog Técnico](INFRA.NETBOX.Roadmap_y_Backlog_Futuro.md)
+- [Playbook CI/CD — NetBox Portal](../playbooks/INFRA.NETBOX.Playbook_CICD_NetBox_Portal_Deployment.md)
+- [Playbook Asistentes Custom Scripts](../playbooks/INFRA.NETBOX.Playbook_Asistentes_Custom_Scripts.md)
+- [Roadmap y Backlog Técnico](../planificacion/INFRA.NETBOX.Roadmap_y_Backlog_Futuro.md)

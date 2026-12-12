@@ -67,7 +67,7 @@ El ecosistema NetBox de Edison Next opera sobre AWS en la cuenta `edx-infra-tool
 
 ## 3. Portal de Operaciones (`netbox-portal`)
 
-`netbox-portal` es la aplicación web de operaciones en **NiceGUI** (Python, imagen `linux/arm64`) que ofrece interfaz simplificada, RBAC y auditoría sobre la API REST de NetBox. Su código fuente y workflows residen en `nemert73/netbox-portal`, mientras que su infraestructura AWS se aprovisiona desde `cgarcia-sistrol/netbox-deployment` (ver [Guía del Workspace de Repositorios](INFRA.NETBOX.Guia_Workspace_Repositorios.md)).
+`netbox-portal` es la aplicación web de operaciones en **NiceGUI** (Python, imagen `linux/arm64`) que ofrece interfaz simplificada, RBAC y auditoría sobre la API REST de NetBox. Su código fuente y workflows residen en `nemert73/netbox-portal`, mientras que su infraestructura AWS se aprovisiona desde `cgarcia-sistrol/netbox-deployment` (ver [Guía del Workspace de Repositorios](../guias/INFRA.NETBOX.Guia_Workspace_Repositorios.md)).
 
 ### 3.1. Despliegue en AWS ECS y Repositorio ECR
 
@@ -102,7 +102,7 @@ Los despliegues se ejecutan en runners `ubuntu-latest` de GitHub Actions **sin c
 
 3. **Límites de plataforma:** el repositorio privado en GitHub Free dispone de ~2.000 minutos/mes (límite de gasto \$0 por defecto). La compilación `linux/arm64` usa QEMU + Buildx con caché GHA (`~4–5 min` en frío, `~1–2 min` en caliente) y aplica exclusiones `paths-ignore` sobre ficheros Markdown.
 
-Para la ejecución paso a paso de despliegues, verificación y rollback, consultar [Playbook CI/CD — NetBox Portal](playbooks/INFRA.NETBOX.Playbook_CICD_NetBox_Portal_Deployment.md).
+Para la ejecución paso a paso de despliegues, verificación y rollback, consultar [Playbook CI/CD — NetBox Portal](../playbooks/INFRA.NETBOX.Playbook_CICD_NetBox_Portal_Deployment.md).
 
 ---
 

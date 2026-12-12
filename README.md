@@ -18,12 +18,12 @@ uv run python src/ingest_organization.py --dry-run
 
 Este repositorio actúa como **fuente de verdad documental** del workspace multi-repositorio definido en `infra-netbox-management.code-workspace` (`infra-netbox-management`, `netbox-deployment` y `netbox-portal`):
 
-- [Guía del Workspace de los Tres Repositorios](docs/INFRA.NETBOX.Guia_Workspace_Repositorios.md)
-- [Arquitectura del Sistema (LLD)](docs/INFRA.NETBOX.Arquitectura_Sistema.md)
-- [Manual Operativo del Equipo](docs/INFRA.NETBOX.Manual_Operativo_Equipo.md)
-- [Procedimiento Maestro de Ingesta y Gestión de NetBox](docs/INFRA.NETBOX.Procedimiento_Ingesta_Gestion_NetBox.md)
-- [Análisis de Diferencias CMDB vs NetBox](docs/INFRA.NETBOX.Analisis_Diferencias_CMDB_vs_NetBox.md)
-- [Backlog Técnico y Hoja de Ruta Futura](docs/INFRA.NETBOX.Roadmap_y_Backlog_Futuro.md)
+- [Guía del Workspace de los Tres Repositorios](docs/guias/INFRA.NETBOX.Guia_Workspace_Repositorios.md)
+- [Arquitectura del Sistema (LLD)](docs/arquitectura/INFRA.NETBOX.Arquitectura_Sistema.md)
+- [Manual Operativo del Equipo](docs/guias/INFRA.NETBOX.Manual_Operativo_Equipo.md)
+- [Procedimiento Maestro de Ingesta y Gestión de NetBox](docs/guias/INFRA.NETBOX.Procedimiento_Ingesta_Gestion_NetBox.md)
+- [Análisis de Diferencias CMDB vs NetBox](docs/planificacion/INFRA.NETBOX.Analisis_Diferencias_CMDB_vs_NetBox.md)
+- [Backlog Técnico y Hoja de Ruta Futura](docs/planificacion/INFRA.NETBOX.Roadmap_y_Backlog_Futuro.md)
 - [Playbook CI/CD — NetBox Portal Deployment](docs/playbooks/INFRA.NETBOX.Playbook_CICD_NetBox_Portal_Deployment.md)
 - [Playbook de Asistentes Nativos (Custom Scripts)](docs/playbooks/INFRA.NETBOX.Playbook_Asistentes_Custom_Scripts.md)
 
