@@ -108,6 +108,14 @@ Workflow: `.github/workflows/deploy-prod.yml` (disparado manualmente vía `workf
 > [!warning] Prerrequisito antes de ejecutar `deploy-prod.yml`
 > El módulo `portal_service` todavía **no** está aprovisionado en `terraform/environments/prod`. No ejecute `deploy-prod.yml` hasta completar el checklist de la Sección 5.
 
+### 4.1 Exclusiones de Disparo (`paths-ignore`)
+
+Para evitar compilaciones y despliegues innecesarios cuando solo se actualiza documentación:
+
+- **`netbox-portal` (`ci.yml` y `deploy-stag.yml`):** incluyen `paths-ignore` para `**.md` y `docs/**` (además, `deploy-stag.yml` ignora cambios exclusivos en `.github/workflows/ci.yml` y `.github/workflows/deploy-prod.yml`). Un commit o PR que toque únicamente ficheros Markdown o `docs/` **no** dispara CI ni despliegues en ECS.
+- **`infra-netbox-management` y `netbox-deployment`:** no disponen de workflows en `.github/workflows/`, por lo que ningún cambio documental dispara ejecuciones automatizadas.
+- **Cambios desplegables:** cualquier modificación en `src/**`, `tests/**`, `Dockerfile`, `pyproject.toml` o `uv.lock` sí activa el flujo correspondiente en `netbox-portal`.
+
 ---
 
 ## 5. Coordinación con Terraform (`netbox-deployment`)
