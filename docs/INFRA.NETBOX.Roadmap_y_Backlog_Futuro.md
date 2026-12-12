@@ -1,6 +1,25 @@
-# Backlog Técnico y Hoja de Ruta Futura de NetBox
+---
+title: "INFRA.NETBOX.Roadmap_y_Backlog_Futuro"
+publish:
+  confluence:
+    space: "MYCFLE"
+    parent: "01_Arquitectura_y_estandares"
+  freshservice:
+    folder_id: 53000044362
+    status: 2
+---
+# INFRA.NETBOX.Roadmap_y_Backlog_Futuro
 
-> **Documento de Registro y Planificación**: Hoja de ruta para las siguientes fases de ingesta, manuales de procedimiento operativo y arquitectura de automatizaciones e integraciones en el proyecto `infra-netbox-management`.
+> [!info] DOCUMENTO DE REGISTRO Y PLANIFICACIÓN (ROADMAP)
+> - **Descripción:** Hoja de ruta técnica para las siguientes fases de ingesta, operativa de `netbox-portal`, automatizaciones e integraciones en el ecosistema NetBox.
+> - **Backlog vivo:** Gestionado mediante GitHub Issues en `cgarcia-sistrol/infra-netbox-management` (`#1`–`#16`).
+
+### Control de Registro de Cambios
+
+| Versión | Fecha | Autor / Rol | Resumen de Cambios |
+| :--- | :--- | :--- | :--- |
+| v1.0 | 2026-10-26 | Infraestructura IT | Emisión inicial de la hoja de ruta y backlog técnico. |
+| v1.1 | 2026-12-12 | Infraestructura IT (`carlos.garciapastor@edison.es`) | Añadido frontmatter YAML, actualizado estado de ingesta routers/SIMs 4G, despliegue CI/CD `netbox-portal` (`stag` activo) y pendiente `prod` (Issue `#16`). |
 
 ---
 
@@ -15,9 +34,9 @@
   - **Direccionamiento IP y Gestión**: Asignación de IP de gestión (`VLAN-80` / `LAN_Gestion_Infra`) con máscara `/25`, asignada como interfaz activa y designada como `Primary IPv4` del dispositivo.
   - **Conectividad Física L1**: Cableado a puertos de conmutación de switch PoE completado en la sede piloto (*Oficina Madrid - Esplandiú*, 11 APs conectados a puertos de conmutación) mediante el provisionador `scripts/provision_cables.py`. Pendiente extender el cableado físico L1 al resto de sedes conforme a disponibilidad de inventario de parcheo.
 
-### 1.2 Ingesta de Routers Celulares / Perimetrales (ej. Milesight 4G/5G, Teltonika)
-- **Alcance**: Dispositivos perimetrales y de contingencia para sedes remotas y cuadros de control.
-- **Mapeo de Interfaces**: Puertos LAN Ethernet, interfaz celular `wwan0`/`cellular0`, y túneles VPN asociados.
+### 1.2 Ingesta de Routers Celulares / Perimetrales (ej. Milesight 4G/5G, Teltonika) — [COMPLETADO / ENLACE FRESHSERVICE]
+- **Estado**: **Completado en rama `feat/sync-routers-and-sims` (integrada en `dev`)**; pendiente traslado de PIN/PUK a Keeper (Issue `#15`).
+- **Alcance**: Dispositivos perimetrales y de contingencia para sedes remotas y cuadros de control, con sincronización diaria y enlaces CMDB en Freshservice.
 
 ### 1.3 Análisis Técnico: ¿Es NetBox adecuado para la gestión de tarjetas SIM de routers 4G?
 - **Dictamen**: **Sí, es perfectamente viable y común en NetBox**, existiendo dos formas de abordarlo:
@@ -170,5 +189,6 @@ Hoja de ruta secuencial y ordenada para desplegar la optimización de NetBox (Op
 | **Paso 2** | **Despliegue y Validación del Motor Topológico (`nextbox-ui-plugin`)** | • Retirada limpia de `netbox-topology-views` (eliminación de dependencias obsoletas).<br>• Incorporación de `nextbox-ui-plugin>=1.0.7` con parche PEP 440 en Dockerfile (`edx-netbox-custom`).<br>• Hornear estáticos (`collectstatic`) y compilar para `linux/arm64`.<br>• Publicar imagen en Amazon ECR y actualizar ECS Task Definition (`netbox-prod`).<br>• Activar plugin en `extra.py` / `PLUGINS` con mapeo de capas e iconos por rol (`firewall`, `switch`, `accesspoint`, `server`). | • **COMPLETADO / EJECUTADO**: Menú *Topology Viewer* con motor NextUI operativo.<br>• Imagen ARM64 desplegada en ECS.<br>• Renderizado jerárquico L2/L3 verificado en Sede Esplandiú. |
 | **Paso 3** | **Configuración de Vistas Persistentes (Saved Views & Bookmarks)** | • Crear *Saved Filters* predefinidos por Sede (Esplandiú, Hubs, Sedes críticas).<br>• Crear *Custom Links* o widgets en Dashboard para acceso inmediato a topologías y listados sin rellenar filtros manuales. | • **COMPLETADO / EJECUTADO**: Bookmark a sede Esplandiú (`dcim.site:1`) y filtro guardado compartido (`JESP - Dispositivos conectados`).<br>• Widget *Topology Viewer* en Dashboard con acceso directo en 1 clic.<br>• Topología preconfigurada con capas automáticas y filtrado de equipos no conectados. |
 | **Paso 4** | **Desarrollo de Asistentes Operativos (NetBox Custom Scripts)** | • Construir scripts GUI en `src/netbox_automation/custom_scripts/`: <br>  1. `DeviceWizard`: Alta atómica (Equipo + Interfaces + IP libre asignada).<br>  2. `IPAMQuickAllocate`: Reserva inmediata de próxima IP por VLAN.<br>  3. `DeviceLifecycle`: Reasignación de sede o baja/liberación limpia de IPs. | • **COMPLETADO / EJECUTADO**: 3 scripts nativos operativos con selectors interactivos (`ObjectVar`).<br>• Módulo base con soporte transparente producción/local (`base.py`).<br>• Suite de pruebas unitarias (`tests/test_custom_scripts.py`) al 100% (50/50 tests passing).<br>• Playbook operativo entregado en `docs/playbooks/INFRA.NETBOX.Playbook_Asistentes_Custom_Scripts.md`. |
-| **Paso 5** | **Pruebas de Aceptación, Documentación y Pase a Producción** | • Validación de flujos con usuarios finales.<br>• Comprobación de auditoría y compatibilidad con SSO Microsoft Entra ID.<br>• Actualización de manuales operativos (`docs/`). | • Pliego de requerimientos validado.<br>• Cierre y entrega del proyecto de optimización. |
+| **Paso 5** | **Pruebas de Aceptación, Documentación y Pase a Producción** | • Validación de flujos con usuarios finales.<br/>• Comprobación de auditoría y compatibilidad con SSO Microsoft Entra ID.<br/>• Actualización de manuales operativos (`docs/`). | • Pliego de requerimientos validado (Issue `#12`).<br/>• Documentación actualizada bajo estándar `document-creator`. |
+| **Paso 6** | **Portal de Operaciones (`netbox-portal`) y CI/CD** | • **COMPLETADO en `stag`:** Portal NiceGUI desplegado en `portal-stag.infra.edison.es` con pipeline GitHub Actions + AWS OIDC (`ci.yml`, `deploy-stag.yml`).<br/>• **PENDIENTE en `prod` (Issue `#16`):** Replicar módulo `portal_service` en `netbox-deployment/terraform/environments/prod/`, añadir roles `prod` a `github_oidc.tf` y habilitar `deploy-prod.yml`. | • Pipeline `stag` operativo en E2E.<br/>• Issue `#16` abierto para puesta en producción. |
 

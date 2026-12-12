@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workspace Multi-Repositorio NetBox — Mapa de Responsabilidades y Flujos</title>
+  <style>
+    :root {
+      --paper: #ffffff;
+      --paper-2: #f8fafc;
+      --ink: #0f172a;
+      --ink-strong: #ffffff;
+      --muted: #334155;
+      --soft: #475569;
+      --rule: rgba(15, 23, 42, 0.12);
+      --rule-solid: #cbd5e1;
+      --accent: #005f73;
+      --accent-tint: rgba(0, 95, 115, 0.08);
+      --link: #0a6c74;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+    }
+    .canvas {
+      width: 980px;
+      background: var(--paper);
+    }
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: var(--paper);
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <svg viewBox="0 0 980 480" width="980" height="480" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ws-title ws-desc">
+      <title id="ws-title">Workspace Multi-Repositorio NetBox — Mapa de Responsabilidades y Flujos</title>
+      <desc id="ws-desc">Arquitectura de coordinación entre infra-netbox-management, netbox-deployment y netbox-portal en GitHub y AWS eu-west-1.</desc>
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155" />
+        </marker>
+        <marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#005f73" />
+        </marker>
+        <marker id="arrow-link" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0a6c74" />
+        </marker>
+      </defs>
+
+      <!-- Header -->
+      <text x="24" y="34" font-size="18" font-weight="700" fill="#0f172a">Workspace NetBox — Relación entre los 3 Repositorios</text>
+      <text x="24" y="54" font-size="12" fill="#475569">Archivo raíz: infra-netbox-management.code-workspace | Cuenta AWS destino: edx-infra-tools (787392936675, eu-west-1)</text>
+      <line x1="24" y1="66" x2="956" y2="66" stroke="#cbd5e1" stroke-width="1" />
+
+      <!-- Card 1: infra-netbox-management -->
+      <rect x="24" y="84" width="292" height="196" rx="6" fill="#f8fafc" stroke="#005f73" stroke-width="1.5" />
+      <rect x="24" y="84" width="292" height="36" rx="6" fill="#005f73" />
+      <rect x="24" y="108" width="292" height="12" fill="#005f73" />
+      <text x="38" y="107" font-size="13" font-weight="700" fill="#ffffff">1. infra-netbox-management</text>
+
+      <text x="38" y="138" font-size="11" font-weight="600" fill="#005f73">cgarcia-sistrol (GitHub corporativo)</text>
+      <text x="38" y="156" font-size="11" fill="#334155">• Ingesta DCIM/IPAM (FortiOS, UniFi, SIMs)</text>
+      <text x="38" y="174" font-size="11" fill="#334155">• Sincronización Freshservice &lt;-&gt; NetBox</text>
+      <text x="38" y="192" font-size="11" fill="#334155">• Custom Scripts y fuente de verdad docs/</text>
+      <text x="38" y="210" font-size="11" fill="#334155">• Backlog transversal (Issues #1..#16)</text>
+      <rect x="38" y="226" width="264" height="40" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+      <text x="48" y="243" font-size="10.5" font-weight="600" fill="#0f172a">Ejecución local: uv run pytest / python</text>
+      <text x="48" y="258" font-size="10.5" fill="#475569">Sin CI/CD propio (cambios vía API REST)</text>
+
+      <!-- Card 2: netbox-deployment -->
+      <rect x="344" y="84" width="292" height="196" rx="6" fill="#f8fafc" stroke="#005f73" stroke-width="1.5" />
+      <rect x="344" y="84" width="292" height="36" rx="6" fill="#005f73" />
+      <rect x="344" y="108" width="292" height="12" fill="#005f73" />
+      <text x="358" y="107" font-size="13" font-weight="700" fill="#ffffff">2. netbox-deployment</text>
+
+      <text x="358" y="138" font-size="11" font-weight="600" fill="#005f73">cgarcia-sistrol (GitHub corporativo)</text>
+      <text x="358" y="156" font-size="11" fill="#334155">• Terraform IaC (bootstrap, stag, prod)</text>
+      <text x="358" y="174" font-size="11" fill="#334155">• Docker: edx-netbox-custom &amp; bridge</text>
+      <text x="358" y="192" font-size="11" fill="#334155">• AWS OIDC Provider + Rol IAM CI/CD</text>
+      <text x="358" y="210" font-size="11" fill="#334155">• ECS Clusters, RDS, Redis, ECR, SES</text>
+      <rect x="358" y="226" width="264" height="40" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+      <text x="368" y="243" font-size="10.5" font-weight="600" fill="#0f172a">Ejecución: terraform plan/apply (SSO)</text>
+      <text x="368" y="258" font-size="10.5" fill="#475569">ignore_changes = [task_definition]</text>
+
+      <!-- Card 3: netbox-portal -->
+      <rect x="664" y="84" width="292" height="196" rx="6" fill="#f8fafc" stroke="#0a6c74" stroke-width="1.5" />
+      <rect x="664" y="84" width="292" height="36" rx="6" fill="#0a6c74" />
+      <rect x="664" y="108" width="292" height="12" fill="#0a6c74" />
+      <text x="678" y="107" font-size="13" font-weight="700" fill="#ffffff">3. netbox-portal</text>
+
+      <text x="678" y="138" font-size="11" font-weight="600" fill="#0a6c74">nemert73 (GitHub personal, privado)</text>
+      <text x="678" y="156" font-size="11" fill="#334155">• App web NiceGUI + cliente API NetBox</text>
+      <text x="678" y="174" font-size="11" fill="#334155">• pytest (59 tests) + Dockerfile ARM64</text>
+      <text x="678" y="192" font-size="11" fill="#334155">• GitHub Actions: ci.yml, deploy-stag/prod</text>
+      <text x="678" y="210" font-size="11" fill="#334155">• Local: ./scripts/start.sh | stop.sh</text>
+      <rect x="678" y="226" width="264" height="40" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+      <text x="688" y="243" font-size="10.5" font-weight="600" fill="#0f172a">Despliegue auto: stag (main manual)</text>
+      <text x="688" y="258" font-size="10.5" fill="#475569">Auth AWS STS vía OIDC (sin claves)</text>
+
+      <!-- Horizontal coordination arrows between cards -->
+      <line x1="316" y1="168" x2="342" y2="168" stroke="#005f73" stroke-width="1.5" marker-end="url(#arrow-accent)" />
+      <line x1="636" y1="168" x2="662" y2="168" stroke="#0a6c74" stroke-width="1.5" marker-end="url(#arrow-link)" />
+
+      <!-- Runtime Layer in AWS -->
+      <rect x="24" y="318" width="932" height="138" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+      <text x="40" y="342" font-size="13" font-weight="700" fill="#0f172a">Capa de Ejecución en AWS (eu-west-1 — edx-infra-tools + edx-networking)</text>
+
+      <!-- AWS Box 1: NetBox Core -->
+      <rect x="40" y="358" width="286" height="82" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
+      <text x="52" y="377" font-size="11.5" font-weight="700" fill="#005f73">Core NetBox (prod / stag)</text>
+      <text x="52" y="395" font-size="10.5" fill="#334155">ECS EC2 ARM64: netbox-web + worker</text>
+      <text x="52" y="411" font-size="10.5" fill="#334155">RDS PostgreSQL + Redis + Bridge Sidecar</text>
+      <text x="52" y="427" font-size="10.5" fill="#475569">URL: https://netbox.infra.edison.es</text>
+
+      <!-- AWS Box 2: ECR & IAM OIDC -->
+      <rect x="346" y="358" width="286" height="82" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
+      <text x="358" y="377" font-size="11.5" font-weight="700" fill="#005f73">Registro ECR + Federación IAM</text>
+      <text x="358" y="395" font-size="10.5" fill="#334155">ECR: edx-netbox-custom, edx-netbox-portal</text>
+      <text x="358" y="411" font-size="10.5" fill="#334155">OIDC: github-actions-netbox-portal-deploy</text>
+      <text x="358" y="427" font-size="10.5" fill="#475569">Sube imágenes ARM64 y actualiza ECS</text>
+
+      <!-- AWS Box 3: NetBox Portal Runtime -->
+      <rect x="652" y="358" width="286" height="82" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
+      <text x="664" y="377" font-size="11.5" font-weight="700" fill="#0a6c74">Portal Operaciones (netbox-portal)</text>
+      <text x="664" y="395" font-size="10.5" fill="#334155">ECS stag: netbox-portal-stag-service</text>
+      <text x="664" y="411" font-size="10.5" fill="#334155">stag: https://portal-stag.infra.edison.es</text>
+      <text x="664" y="427" font-size="10.5" fill="#475569">prod: pendiente Terraform (Issue #16)</text>
+
+      <!-- Vertical Arrows to AWS -->
+      <line x1="170" y1="280" x2="170" y2="356" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)" />
+      <text x="178" y="306" font-size="10" fill="#334155">API REST / Scripts</text>
+
+      <line x1="490" y1="280" x2="490" y2="356" stroke="#005f73" stroke-width="1.5" marker-end="url(#arrow-accent)" />
+      <text x="498" y="306" font-size="10" fill="#005f73">Terraform + Docker</text>
+
+      <line x1="810" y1="280" x2="810" y2="356" stroke="#0a6c74" stroke-width="1.5" marker-end="url(#arrow-link)" />
+      <text x="818" y="306" font-size="10" fill="#0a6c74">GHA OIDC Deploy</text>
+
+      <!-- Portal -> NetBox API -->
+      <line x1="652" y1="400" x2="328" y2="400" stroke="#334155" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrow)" />
+    </svg>
+  </div>
+</body>
+</html>

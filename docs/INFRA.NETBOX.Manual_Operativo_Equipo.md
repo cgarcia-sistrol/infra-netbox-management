@@ -1,7 +1,18 @@
+---
+title: "INFRA.NETBOX.Manual_Operativo_Equipo"
+publish:
+  confluence:
+    space: "MYCFLE"
+    parent: "05_Manuales_y_guias"
+  freshservice:
+    folder_id: 53000044362
+    status: 2
+---
 # INFRA.NETBOX.Manual_Operativo_Equipo
 
-> **MANUAL Y GUÍA DE PROCEDIMIENTOS**  
-> **Descripción**: Guía Práctica de Administración Diaria: Asistentes Automatizados, Operativa GUI y Gestión IPAM/DCIM en NetBox
+> [!info] MANUAL Y GUÍA DE PROCEDIMIENTOS
+> - **Descripción:** Guía Práctica de Administración Diaria: Asistentes Automatizados, Operativa GUI y Gestión IPAM/DCIM en NetBox.
+> - **Portal de Operaciones (`stag`):** `https://portal-stag.infra.edison.es` (`netbox-portal`).
 
 ### Control de Registro de Cambios
 
@@ -9,6 +20,7 @@
 | :--- | :--- | :--- | :--- |
 | v1.0 | 2026-10-25 | Administrador de Infraestructura | Emisión inicial del manual operativo para el equipo técnico. |
 | v1.1 | 2026-10-26 | Administrador de Infraestructura | Reestructuración a Markdown nativo compatible con Obsidian según directiva document-creator. |
+| v1.2 | 2026-12-12 | Infraestructura IT (`carlos.garciapastor@edison.es`) | Añadido frontmatter YAML (`document-creator`) y referencias a `netbox-portal`, `Guia_Workspace_Repositorios.md` y `Playbook_Asistentes_Custom_Scripts.md`. |
 
 ---
 
@@ -43,9 +55,11 @@ Este manual establece el estándar operativo para los administradores de sistema
 
 ### 1.1. Propósito y Acceso Rápido
 
-* **URL de Producción**: [https://netbox.infra.edison.es](https://netbox.infra.edison.es)
-* **Catálogo de Asistentes (Custom Scripts)**: [https://netbox.infra.edison.es/extras/scripts/](https://netbox.infra.edison.es/extras/scripts/)
-* **Autenticación**: Credenciales nominales corporativas.
+* **URL de Producción (NetBox Core)**: [https://netbox.infra.edison.es](https://netbox.infra.edison.es)
+* **Portal de Operaciones (Staging)**: [https://portal-stag.infra.edison.es](https://portal-stag.infra.edison.es) (`netbox-portal`)
+* **Catálogo de Asistentes (Custom Scripts)**: [https://netbox.infra.edison.es/extras/scripts/](https://netbox.infra.edison.es/extras/scripts/) (ver [Playbook de Asistentes Custom Scripts](playbooks/INFRA.NETBOX.Playbook_Asistentes_Custom_Scripts.md))
+* **Guía del Workspace (3 repositorios)**: [Guía del Workspace de Repositorios](INFRA.NETBOX.Guia_Workspace_Repositorios.md)
+* **Autenticación**: Credenciales nominales corporativas (SSO Entra ID).
 
 ### 1.2. Audiencia y Perfiles Destinatarios
 
