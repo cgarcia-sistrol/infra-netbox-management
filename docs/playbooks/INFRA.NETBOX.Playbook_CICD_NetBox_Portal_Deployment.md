@@ -11,9 +11,18 @@ publish:
 # INFRA.NETBOX.Playbook_CICD_NetBox_Portal_Deployment
 
 > [!info] PLAYBOOK TÉCNICO DE OPERACIONES — CI/CD NETBOX PORTAL & DEPLOYMENT
-> - **Propósito:** Definir el flujo de integración y despliegue continuo (GitHub Actions + AWS OIDC) para `netbox-portal` y su coordinación con la infraestructura Terraform de `netbox-deployment`.
+> - **Propósito:** Procedimiento operativo paso a paso para validar, desplegar, verificar y revertir versiones de `netbox-portal` mediante GitHub Actions + AWS OIDC.
 > - **Cuenta AWS destino:** `edx-infra-tools` (`787392936675`) · Región: `eu-west-1`.
-> - **Estado actual:** Automatizado en `stag` (`portal-stag.infra.edison.es`). En `prod` queda preparado (`workflow_dispatch`) pendiente del módulo Terraform `portal_service`.
+> - **Estado actual:** Automatizado en `stag` (`portal-stag.infra.edison.es`). En `prod` queda preparado (`workflow_dispatch`) pendiente del módulo Terraform `portal_service` (Issue `#16`).
+> - **Arquitectura OIDC e IAM:** Consultar [Sección 3 de Arquitectura del Sistema](../INFRA.NETBOX.Arquitectura_Sistema.md#3-portal-de-operaciones-netbox-portal).
+
+### Control de Registro de Cambios
+
+| Versión | Fecha | Autor / Rol | Resumen de Cambios |
+| :--- | :--- | :--- | :--- |
+| v1.0 | 2026-12-12 | Infraestructura IT (`carlos.garciapastor@edison.es`) | Emisión inicial del playbook CI/CD de `netbox-portal`. |
+| v1.1 | 2026-12-12 | Infraestructura IT (`carlos.garciapastor@edison.es`) | Añadidas exclusiones `paths-ignore` para cambios documentales. |
+| v1.2 | 2026-12-12 | Infraestructura IT (`carlos.garciapastor@edison.es`) | Enfoque puramente operativo (arquitectura OIDC/IAM trasladada a `Arquitectura_Sistema.md`), corrección de propietario y enlace a Issue `#16`. |
 
 ---
 
@@ -23,7 +32,7 @@ publish:
 | :--- | :--- | :--- | :--- |
 | `netbox-portal` | `nemert73/netbox-portal` | Aplicación web NiceGUI + tests `pytest` + `Dockerfile` ARM64 | **Activo** (`ci.yml`, `deploy-stag.yml`; `deploy-prod.yml` preparado) |
 | `netbox-deployment` | `cgarcia-sistrol/netbox-deployment` | IaC Terraform (`stag` y `prod`), OIDC Provider, rol IAM y ECR/ECS | **Manual** (`terraform plan/apply`); alberga la definición OIDC |
-| `infra-netbox-management` | N/A (documentación y automatización) | Scripts operativos, sincronización Freshservice y playbooks | Documentación formal |
+| `infra-netbox-management` | `cgarcia-sistrol/infra-netbox-management` | Scripts operativos, sincronización Freshservice y playbooks | Documentación formal (sin CI/CD) |
 
 ---
 
@@ -39,38 +48,13 @@ El pipeline ejecuta todas las comprobaciones, compilaciones Docker y despliegues
 
 ---
 
-## 3. Requisitos, Identidad OIDC y Permisos Mínimos
+## 3. Prerrequisitos Operativos
 
-### 3.1 Identidad Federada (Terraform en `netbox-deployment`)
+Antes de ejecutar o depurar los workflows de despliegue, verificar que están vigentes los requisitos de federación y Terraform definidos en [Arquitectura del Sistema (Sección 3)](../INFRA.NETBOX.Arquitectura_Sistema.md#3-portal-de-operaciones-netbox-portal):
 
-Definida en `terraform/environments/stag/modules/portal_service/github_oidc.tf`:
-
-- **OIDC Provider:** `https://token.actions.githubusercontent.com` con audiencia `sts.amazonaws.com`.
-- **Rol IAM:** `arn:aws:iam::787392936675:role/github-actions-netbox-portal-deploy`.
-- **Restricción de origen (`token.actions.githubusercontent.com:sub`):** acepta únicamente las ramas `stag` y `main` de `nemert73/netbox-portal`, cubriendo tanto el formato estándar como el formato con IDs numéricos de GitHub:
-  - `repo:nemert73/netbox-portal:ref:refs/heads/stag`
-  - `repo:nemert73/netbox-portal:ref:refs/heads/main`
-  - `repo:nemert73@45818287/netbox-portal@1475351108:ref:refs/heads/stag`
-  - `repo:nemert73@45818287/netbox-portal@1475351108:ref:refs/heads/main`
-
-> [!tip] Por qué se incluyen los IDs numéricos en el claim `sub`
-> GitHub puede emitir el claim `sub` incluyendo los identificadores numéricos del propietario y del repositorio (`@45818287` / `@1475351108`). Mantener ambos formatos en `StringLike` evita rechazos `AccessDenied` en `sts:AssumeRoleWithWebIdentity` sin abrir comodines amplios.
-
-### 3.2 Permisos Mínimos del Rol (`github-actions-netbox-portal-deploy-policy`)
-
-| Bloque | Acciones | Recurso |
-| :--- | :--- | :--- |
-| `ECRAuth` | `ecr:GetAuthorizationToken` | `*` |
-| `ECRPushPull` | `BatchCheckLayerAvailability`, `CompleteLayerUpload`, `InitiateLayerUpload`, `PutImage`, `UploadLayerPart`, `BatchGetImage`, `GetDownloadUrlForLayer`, `DescribeImages` | `arn:aws:ecr:eu-west-1:787392936675:repository/edx-netbox-portal` |
-| `ECSDescribeTaskDef` | `ecs:DescribeTaskDefinition` | `*` |
-| `ECSRegisterTaskDef` | `ecs:RegisterTaskDefinition` | `arn:aws:ecs:eu-west-1:787392936675:task-definition/netbox-portal-*` |
-| `ECSUpdateService` | `ecs:UpdateService`, `ecs:DescribeServices` | Servicios ECS `netbox-portal-stag-service` y futuro `netbox-portal-prod-service` |
-| `IAMPassRole` | `iam:PassRole` (`iam:PassedToService = ecs-tasks.amazonaws.com`) | Roles de ejecución y tarea ECS (`edx-netbox-stag-ecs-task-execution-role`, `edx-netbox-stag-ecs-task-role`) |
-
-### 3.3 Configuración en GitHub (`nemert73/netbox-portal`)
-
-- **Secret de repositorio (`Actions`):** `AWS_ROLE_ARN` = `arn:aws:iam::787392936675:role/github-actions-netbox-portal-deploy`.
-- No se almacenan `AWS_ACCESS_KEY_ID` ni `AWS_SECRET_ACCESS_KEY`.
+1. **OIDC + Rol IAM en AWS (`netbox-deployment`):** `github-actions-netbox-portal-deploy` desplegado en `edx-infra-tools` (`787392936675`) con `sub` restringido a `stag` y `main` de `nemert73/netbox-portal`.
+2. **Secret en GitHub (`nemert73/netbox-portal`):** `AWS_ROLE_ARN` configurado con el ARN del rol IAM (sin claves estáticas).
+3. **Permisos CLI locales (para verificación/rollback):** sesión AWS SSO activa (`aws sso login --profile edx-infra-tools-admin`) y cuenta `nemert73` disponible en `gh auth` si se consultan runs de `netbox-portal`.
 
 ---
 
@@ -106,7 +90,7 @@ Workflow: `.github/workflows/deploy-prod.yml` (disparado manualmente vía `workf
 3. Actualiza la Task Definition `netbox-portal-prod` y despliega en `netbox-portal-prod-service` (cluster `edx-infra-tools-netbox-prod`).
 
 > [!warning] Prerrequisito antes de ejecutar `deploy-prod.yml`
-> El módulo `portal_service` todavía **no** está aprovisionado en `terraform/environments/prod`. No ejecute `deploy-prod.yml` hasta completar el checklist de la Sección 5.
+> El módulo `portal_service` todavía **no** está aprovisionado en `terraform/environments/prod` (seguimiento en **Issue `#16`** de `infra-netbox-management`). No ejecute `deploy-prod.yml` hasta completar el checklist de la Sección 5.
 
 ### 4.1 Exclusiones de Disparo (`paths-ignore`)
 
@@ -132,7 +116,7 @@ lifecycle {
 
 Esto garantiza que futuros `terraform apply` de infraestructura no reviertan la revisión de Task Definition desplegada por GitHub Actions.
 
-### 5.2 Checklist para habilitar `prod` en el futuro
+### 5.2 Checklist para habilitar `prod` en el futuro (Issue `#16`)
 
 1. Replicar el módulo `portal_service` y el ingress correspondiente en `terraform/environments/prod/` (creando cluster `edx-infra-tools-netbox-prod`, servicio `netbox-portal-prod-service` y Task Definition `netbox-portal-prod`).
 2. Añadir los ARNs de los roles `ecs-task-execution-role` y `ecs-task-role` de `prod` al bloque `IAMPassRole` en `github_oidc.tf`.
