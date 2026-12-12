@@ -21,6 +21,7 @@ publish:
 | :--- | :--- | :--- | :--- |
 | v1.0 | 2026-11-28 | Infraestructura IT (`carlos.garciapastor@edison.es`) | Emisión inicial del documento maestro LLD: visión general del sistema NetBox y arquitectura completa de sincronización híbrida NetBox <-> Freshservice. |
 | v1.1 | 2026-12-12 | Infraestructura IT (`carlos.garciapastor@edison.es`) | Completada Sección 3 (`netbox-portal`): arquitectura de despliegue ECS (`stag`/`prod`), federación OIDC GitHub Actions -> AWS STS y permisos mínimos IAM. |
+| v1.2 | 2026-12-13 | Infraestructura IT (`carlos.garciapastor@edison.es`) | Regenerado diagrama 4.2 con `diagram-design` y documentados flujos diarios de SIMs (`sims_daily`) y Dispositivos (`assets_daily`) + estado webhook `dcim.device` (Issue `#18`). |
 
 ---
 
@@ -33,8 +34,8 @@ publish:
    - 4.1. [Principio de Fuentes de Verdad (Source of Truth)](#41-principio-de-fuentes-de-verdad-source-of-truth)
    - 4.2. [Topología y Componentes en AWS ECS](#42-topología-y-componentes-en-aws-ecs)
    - 4.3. [Presupuesto de Cómputo y Red (t4g.medium ARM64)](#43-presupuesto-de-cómputo-y-red-t4gmedium-arm64)
-   - 4.4. [Flujo A: Sincronización Diaria (Freshservice -> NetBox)](#44-flujo-a-sincronización-diaria-freshservice---netbox)
-   - 4.5. [Flujo B: Tiempo Real por Webhook (NetBox -> Freshservice)](#45-flujo-b-tiempo-real-por-webhook-netbox---freshservice)
+   - 4.4. [Flujos A: Sincronización Diaria (`netbox-worker`)](#44-flujos-a-sincronización-diaria-netbox-worker)
+   - 4.5. [Flujo B: Tiempo Real por Webhook (`NetBox -> Freshservice`)](#45-flujo-b-tiempo-real-por-webhook-netbox---freshservice)
    - 4.6. [Control Antibucles](#46-control-antibucles)
    - 4.7. [Modelo de Datos, Exclusiones y Persistencia Redis](#47-modelo-de-datos-exclusiones-y-persistencia-redis)
    - 4.8. [Notificaciones AWS SESv2, Secretos y Etiquetado](#48-notificaciones-aws-sesv2-secretos-y-etiquetado)
@@ -111,30 +112,18 @@ Para la ejecución paso a paso de despliegues, verificación y rollback, consult
 
 | Dominio | Sistema Maestro | Mecanismo | Dirección |
 | :--- | :--- | :--- | :--- |
-| **Ubicaciones (`Locations` -> `dcim.site`)** | **Freshservice** | Custom Script diario en NetBox (`rqworker`) | `Freshservice -> NetBox` |
+| **Ubicaciones (`Locations` -> `dcim.site`)** | **Freshservice** | Custom Script diario (`sync_freshservice_locations_daily`) | `Freshservice -> NetBox` |
 | **Agencias raíz (`parent_location_id=None` con hijos)** | **Freshservice** | Mapeadas a `dcim.region` (excluidas de `dcim.site`) | `Freshservice -> NetBox` |
-| **Sites con `sync_with_freshservice=True` sin ID** | **NetBox** | Webhook en tiempo real (`netbox-freshservice-bridge`) | `NetBox -> Freshservice` |
-| **Electrónica de red (`dcim.device` -> `Assets`)** *(Fase 6)* | **NetBox** | Webhook en tiempo real (`netbox-freshservice-bridge`) | `NetBox -> Freshservice` |
+| **Sites con `sync_with_freshservice=True`** | **NetBox** | Webhook en tiempo real (`netbox-freshservice-bridge`) | `NetBox -> Freshservice` |
+| **Tarjetas SIM (`4G Line Fixed IP` <-> `sim_card`)** | **Híbrido** (FS: línea/IP/estado; NB: router asignado) | Custom Script diario (`sync_freshservice_sims_daily`) | `Freshservice <-> NetBox` |
+| **Electrónica de red (`dcim.device` -> `Assets`)** | **NetBox** | Custom Script diario (`sync_freshservice_assets_daily`);<br/>webhook tiempo real pendiente (**Issue `#18`**) | `NetBox -> Freshservice` |
 
 > [!tip] MODELO PLANO DE SITES EN NETBOX
 > - En NetBox `dcim.site` es plano (no existe "site padre"). Las ubicaciones hijas de otro Site en Freshservice (como `ESE Las Gabias`, hija de `Delegación Almería`) se importan como `Site` normal en NetBox, heredando la `Region` del ancestro raíz (`* Agency`).
 
 ### 4.2. Topología y Componentes en AWS ECS
 
-```mermaid
-flowchart LR
-    Portal["Portal Web (netbox-portal)"] -->|"API REST"| NB_Web["netbox-web (:8080, 1024 CPU)"]
-    NB_Web <-->|"SQL"| PG[("RDS PostgreSQL 16.9 (netbox-prod-db)")]
-    NB_Web -->|"Encola jobs"| Redis[("redis (:6379, 256 CPU, AOF)")]
-    Redis -->|"Consume jobs"| RQ["netbox-worker (rqworker, 512 CPU)"]
-
-    RQ -->|"1. Webhook POST + X-Hook-Signature"| Bridge["netbox-freshservice-bridge (:8081, 128 CPU, ARM64)"]
-    Bridge -->|"2. Valida firma, antibucles, transforma"| FS["Freshservice SaaS (/api/v2/*)"]
-    Bridge -->|"3. PATCH ID devuelto (svc-freshservice-sync)"| NB_Web
-
-    RQ -->|"Sync diario (Fresh -> NetBox)"| FS
-    RQ -->|"Informe si cambios > 0 (boto3 + IAM Role)"| SES["AWS SESv2 (edison.es, eu-west-1)"]
-```
+![INFRA.NETBOX.Arquitectura_Sistema-1](resources/INFRA.NETBOX.Arquitectura_Sistema-1.png)
 
 ### 4.3. Presupuesto de Cómputo y Red (`t4g.medium` ARM64)
 
@@ -148,17 +137,22 @@ La instancia EC2 `t4g.medium` dispone de `2048` CPU units y ~`3800 MB` de RAM ut
 | `netbox-freshservice-bridge` | `edx-netbox-freshservice-bridge` | `linux/arm64` | `128` | `256` | `8081` | `false` |
 | **Total Task `netbox-prod`** | — | **ARM64** | **`1920`** | **`2560`** | — | Holgura: `128` CPU |
 
-### 4.4. Flujo A: Sincronización Diaria (`Freshservice -> NetBox`)
+### 4.4. Flujos A: Sincronización Diaria (`netbox-worker`)
 
-1. `redis` + `netbox-worker` disparan el Custom Script `sync_freshservice_locations_daily` cada `1440` minutos (1 vez/día), empaquetado dentro de la imagen `edx-netbox-custom` para garantizar disponibilidad idéntica en `netbox-web` y `netbox-worker`.
-2. El script consulta `GET /api/v2/locations` en Freshservice (`edisonnextspain.freshservice.com`) paginando con backoff ante HTTP `429`.
-3. Aplica los filtros de exclusión:
-   - **Agencias raíz:** toda ubicación con `parent_location_id is None` y al menos 1 hijo en Freshservice (las 8 `* Agency` que corresponden a `dcim.region`). No excluye ubicaciones con hijos que sí tienen `parent_location_id` (ej. `Delegación Almería`).
-   - **Exclusiones explícitas (`FRESHSERVICE_IGNORED_LOCATION_IDS`):** ubicaciones completamente transparentes para NetBox.
-4. Reconcilia contra `dcim.site`:
-   - **Location nueva:** crea `Site` con `status = "active"`, `slug` en `kebab-case` ASCII (con sufijo `-2`, `-3` si colisiona), `freshservice_location_id`, `sync_with_freshservice = True` y `region` inferida del ancestro raíz `* Agency` si existe.
-   - **Nombre distinto en Freshservice:** actualiza `Site.name` en NetBox **sin modificar el `slug`** (bloqueando como colisión si choca con otro `Site`).
-5. Si `total_cambios > 0` (altas, renombrados o colisiones) y `commit = True`, envía un correo resumen mediante **AWS SESv2 (`boto3`)** desde `infra.it@edison.es` hacia `SES_TO_EMAILS`. Si no hay cambios, termina sin enviar correo.
+`redis` + `netbox-worker` ejecutan tres Custom Scripts programados cada `1440` minutos (1 vez/día), empaquetados dentro de la imagen `edx-netbox-custom` para garantizar disponibilidad idéntica en `netbox-web` y `netbox-worker`:
+
+1. **Ubicaciones (`sync_freshservice_locations_daily`, `Freshservice -> NetBox`):**
+   - Consulta `GET /api/v2/locations` en Freshservice (`edisonnextspain.freshservice.com`) paginando con backoff ante HTTP `429`.
+   - Excluye agencias raíz (`parent_location_id is None` con hijos -> `dcim.region`) y `FRESHSERVICE_IGNORED_LOCATION_IDS`.
+   - Crea `Site` nuevos (`slug` ASCII en `kebab-case`, `freshservice_location_id`, `sync_with_freshservice = True`) o actualiza `Site.name` sin alterar el `slug`.
+2. **Tarjetas SIM (`sync_freshservice_sims_daily`, `Freshservice <-> NetBox`):**
+   - `Freshservice (4G Line Fixed IP) -> NetBox (sim_card)`: sincroniza altas, estado, tarifa, ICCID, sede e IP fija. Nunca importa códigos PIN/PUK (ver Issue `#15`).
+   - `NetBox -> Freshservice CMDB`: protege la asignación técnica `sim_card.device` y asegura la relación `Router <-> SIM` en Freshservice (si una SIM cambia de router en NetBox, crea la nueva relación y abre ticket de aviso).
+3. **Dispositivos (`sync_freshservice_assets_daily`, `NetBox -> Freshservice CMDB`):**
+   - NetBox actúa como fuente de verdad única: enlaza `DeviceRole -> Asset Type` y `DeviceType -> Product`.
+   - Crea o actualiza `Assets` en Freshservice para dispositivos ubicados en `Sites` con `sync_with_freshservice = True`, y marca como `Retired` aquellos con `netbox_id` que ya no existen en NetBox.
+
+En los tres scripts, si `total_cambios > 0` y `commit = True`, `netbox-worker` envía un correo resumen mediante **AWS SESv2 (`boto3`)** desde `infra.it@edison.es` hacia `SES_TO_EMAILS`. Si no hay cambios, termina sin enviar correo.
 
 ### 4.5. Flujo B: Tiempo Real por Webhook (`NetBox -> Freshservice`)
 
@@ -168,8 +162,8 @@ La instancia EC2 `t4g.medium` dispone de `2048` CPU units y ~`3800 MB` de RAM ut
 4. `netbox-freshservice-bridge`:
    - Valida la firma HMAC contra `WEBHOOK_SECRET`.
    - Evalúa el corte antibucles (Sección 4.6).
-   - Enruta por `model` (extensible a `dcim.device` en Fase 6):
-     - Si es `dcim.site` con `sync_with_freshservice == True` y `freshservice_location_id is None`, ejecuta `POST /api/v2/locations` en Freshservice y actualiza el ID en NetBox mediante `PATCH http://127.0.0.1:8080/api/dcim/sites/{id}/` autenticándose con `NETBOX_SERVICE_TOKEN` (`svc-freshservice-sync`).
+   - **Modelos soportados actualmente:** únicamente `dcim.site` (`_handle_site_event`: crea o actualiza la Location en Freshservice y devuelve el ID vía `PATCH http://127.0.0.1:8080/api/dcim/sites/{id}/` con `NETBOX_SERVICE_TOKEN` de `svc-freshservice-sync`).
+   - **Pendiente para dispositivos (`dcim.device`):** el bridge devuelve `unsupported_model` hasta implementar el handler y Event Rule correspondientes (**Issue `#18`**); entretanto los dispositivos se reconcilian diariamente vía `sync_freshservice_assets_daily`.
 
 ### 4.6. Control Antibucles
 
