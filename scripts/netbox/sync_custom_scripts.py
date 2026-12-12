@@ -27,6 +27,7 @@ MANAGED_SCRIPTS = [
     "vpn_01_b2b_provisioner.py",
     "sync_freshservice_locations_daily.py",
     "sync_freshservice_assets_daily.py",
+    "sync_freshservice_sims_daily.py",
 ]
 
 
