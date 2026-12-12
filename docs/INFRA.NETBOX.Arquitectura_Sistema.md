@@ -20,6 +20,7 @@ publish:
 | Versión | Fecha | Autor / Rol | Resumen de Cambios |
 | :--- | :--- | :--- | :--- |
 | v1.0 | 2026-11-28 | Infraestructura IT (`carlos.garciapastor@edison.es`) | Emisión inicial del documento maestro LLD: visión general del sistema NetBox y arquitectura completa de sincronización híbrida NetBox <-> Freshservice. |
+| v1.1 | 2026-12-12 | Infraestructura IT (`carlos.garciapastor@edison.es`) | Completada Sección 3 (`netbox-portal`): arquitectura de despliegue ECS (`stag`/`prod`), federación OIDC GitHub Actions -> AWS STS y permisos mínimos IAM. |
 
 ---
 
@@ -65,8 +66,42 @@ El ecosistema NetBox de Edison Next opera sobre AWS en la cuenta `edx-infra-tool
 
 ## 3. Portal de Operaciones (`netbox-portal`)
 
-> [!note] SECCIÓN EN EXPANSIÓN
-> - Esta sección se ampliará en futuras revisiones con la arquitectura del portal web (`netbox-portal`), flujos de autenticación y contratos de consumo contra la API REST de NetBox.
+`netbox-portal` es la aplicación web de operaciones en **NiceGUI** (Python, imagen `linux/arm64`) que ofrece interfaz simplificada, RBAC y auditoría sobre la API REST de NetBox. Su código fuente y workflows residen en `nemert73/netbox-portal`, mientras que su infraestructura AWS se aprovisiona desde `cgarcia-sistrol/netbox-deployment` (ver [Guía del Workspace de Repositorios](INFRA.NETBOX.Guia_Workspace_Repositorios.md)).
+
+### 3.1. Despliegue en AWS ECS y Repositorio ECR
+
+| Componente | Entorno `stag` (Activo) | Entorno `prod` (Pendiente — Issue `#16`) |
+| :--- | :--- | :--- |
+| **Módulo Terraform** | `terraform/environments/stag/modules/portal_service/` | Pendiente replicar en `terraform/environments/prod/` |
+| **Clúster ECS** | `edx-infra-tools-netbox-stag` | `edx-infra-tools-netbox-prod` (previsto) |
+| **Servicio ECS** | `netbox-portal-stag-service` (`TaskDef`: `netbox-portal-stag`) | `netbox-portal-prod-service` (`TaskDef`: `netbox-portal-prod`) |
+| **Registro ECR Compartido** | `787392936675.dkr.ecr.eu-west-1.amazonaws.com/edx-netbox-portal` | Mismo ECR (promoción de tag sin recompilar) |
+| **URL / Healthcheck** | `https://portal-stag.infra.edison.es/healthz` | `https://portal.infra.edison.es/healthz` (previsto) |
+| **Protección anti-drift** | `lifecycle { ignore_changes = [task_definition] }` en `aws_ecs_service.portal` | Replicar misma regla en módulo `prod` |
+
+### 3.2. Arquitectura CI/CD y Federación OIDC (`GitHub Actions -> AWS STS`)
+
+Los despliegues se ejecutan en runners `ubuntu-latest` de GitHub Actions **sin credenciales AWS estáticas** (`AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` prohibidos):
+
+1. **Identidad Federada (`github_oidc.tf`):**
+   - **OIDC Provider:** `https://token.actions.githubusercontent.com` con audiencia `sts.amazonaws.com`.
+   - **Rol IAM:** `arn:aws:iam::787392936675:role/github-actions-netbox-portal-deploy`.
+   - **Secret en GitHub (`nemert73/netbox-portal`):** `AWS_ROLE_ARN` apuntando al ARN del rol anterior.
+   - **Restricción `sub` (`StringLike`):** acepta únicamente las ramas `stag` y `main` de `nemert73/netbox-portal`, cubriendo tanto el formato estándar como el formato con IDs numéricos de GitHub (`@45818287` / `@1475351108`) para evitar rechazos `AccessDenied` en `sts:AssumeRoleWithWebIdentity`.
+2. **Permisos Mínimos del Rol (`github-actions-netbox-portal-deploy-policy`):**
+
+| Bloque | Acciones | Recurso |
+| :--- | :--- | :--- |
+| `ECRAuth` | `ecr:GetAuthorizationToken` | `*` |
+| `ECRPushPull` | `BatchCheckLayerAvailability`, `CompleteLayerUpload`, `InitiateLayerUpload`, `PutImage`, `UploadLayerPart`, `BatchGetImage`, `GetDownloadUrlForLayer`, `DescribeImages` | `arn:aws:ecr:eu-west-1:787392936675:repository/edx-netbox-portal` |
+| `ECSDescribeTaskDef` | `ecs:DescribeTaskDefinition` | `*` |
+| `ECSRegisterTaskDef` | `ecs:RegisterTaskDefinition` | `arn:aws:ecs:eu-west-1:787392936675:task-definition/netbox-portal-*` |
+| `ECSUpdateService` | `ecs:UpdateService`, `ecs:DescribeServices` | Servicios ECS `netbox-portal-stag-service` y futuro `netbox-portal-prod-service` |
+| `IAMPassRole` | `iam:PassRole` (`iam:PassedToService = ecs-tasks.amazonaws.com`) | Roles de ejecución y tarea ECS (`edx-netbox-stag-ecs-task-execution-role`, `edx-netbox-stag-ecs-task-role`; pendiente añadir roles `prod` en Issue `#16`) |
+
+3. **Límites de plataforma:** el repositorio privado en GitHub Free dispone de ~2.000 minutos/mes (límite de gasto \$0 por defecto). La compilación `linux/arm64` usa QEMU + Buildx con caché GHA (`~4–5 min` en frío, `~1–2 min` en caliente) y aplica exclusiones `paths-ignore` sobre ficheros Markdown.
+
+Para la ejecución paso a paso de despliegues, verificación y rollback, consultar [Playbook CI/CD — NetBox Portal](playbooks/INFRA.NETBOX.Playbook_CICD_NetBox_Portal_Deployment.md).
 
 ---
 
