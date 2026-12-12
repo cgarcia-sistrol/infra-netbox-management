@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CI/CD Pipeline — NetBox Portal (GitHub Actions + AWS OIDC)</title>
+  <style>
+    :root {
+      --paper: #ffffff;
+      --paper-2: #f8fafc;
+      --ink: #0f172a;
+      --ink-strong: #ffffff;
+      --muted: #334155;
+      --soft: #475569;
+      --rule: rgba(15, 23, 42, 0.12);
+      --rule-solid: #cbd5e1;
+      --accent: #005f73;
+      --accent-tint: rgba(0, 95, 115, 0.08);
+      --link: #0a6c74;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+    }
+    .canvas {
+      width: 980px;
+      background: var(--paper);
+    }
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: var(--paper);
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <svg viewBox="0 0 980 460" width="980" height="460" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="cicd-title cicd-desc">
+      <title id="cicd-title">Pipeline CI/CD — NetBox Portal</title>
+      <desc id="cicd-desc">Flujo de ramas en nemert73/netbox-portal hacia GitHub Actions con OIDC, Amazon ECR y Amazon ECS en eu-west-1.</desc>
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155" />
+        </marker>
+        <marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#005f73" />
+        </marker>
+        <marker id="arrow-link" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0a6c74" />
+        </marker>
+      </defs>
+
+      <!-- Header -->
+      <text x="24" y="34" font-size="18" font-weight="700" fill="#0f172a">Pipeline CI/CD — NetBox Portal (GitHub Actions + AWS OIDC)</text>
+      <text x="24" y="54" font-size="12" fill="#475569">Flujo de ramas en nemert73/netbox-portal hacia ECR y ECS en cuenta edx-infra-tools (eu-west-1)</text>
+      <line x1="24" y1="66" x2="956" y2="66" stroke="#cbd5e1" stroke-width="1" />
+
+      <!-- Zone 1: GitHub Repo -->
+      <rect x="24" y="84" width="230" height="340" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+      <text x="40" y="108" font-size="11" font-weight="700" letter-spacing="0.8" fill="#475569">1. GITHUB REPO</text>
+      <text x="40" y="124" font-size="12" font-weight="600" fill="#0f172a">nemert73/netbox-portal</text>
+
+      <!-- Branch dev -->
+      <rect x="40" y="144" width="198" height="66" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+      <text x="54" y="166" font-size="13" font-weight="700" fill="#0f172a">Rama dev / PRs</text>
+      <text x="54" y="184" font-size="11" fill="#334155">Push o Pull Request</text>
+      <text x="54" y="199" font-size="11" fill="#475569">Solo validación (sin deploy)</text>
+
+      <!-- Branch stag -->
+      <rect x="40" y="232" width="198" height="72" rx="6" fill="rgba(0,95,115,0.08)" stroke="#005f73" stroke-width="2" />
+      <text x="54" y="255" font-size="13" font-weight="700" fill="#005f73">Rama stag</text>
+      <text x="54" y="273" font-size="11" fill="#0f172a">Push o merge desde dev</text>
+      <text x="54" y="289" font-size="11" fill="#334155">Despliegue automático</text>
+
+      <!-- Branch main -->
+      <rect x="40" y="326" width="198" height="76" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 4" />
+      <text x="54" y="349" font-size="13" font-weight="700" fill="#0f172a">Rama main</text>
+      <text x="54" y="367" font-size="11" fill="#334155">workflow_dispatch manual</text>
+      <text x="54" y="383" font-size="11" fill="#475569">Input: image_tag validado</text>
+
+      <!-- Zone 2: GitHub Actions -->
+      <rect x="296" y="84" width="320" height="340" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+      <text x="312" y="108" font-size="11" font-weight="700" letter-spacing="0.8" fill="#475569">2. GITHUB ACTIONS (UBUNTU-LATEST)</text>
+      <text x="312" y="124" font-size="12" font-weight="600" fill="#0f172a">CI, Build ARM64 y Autenticación OIDC</text>
+
+      <!-- Workflow ci.yml -->
+      <rect x="312" y="144" width="288" height="66" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+      <text x="326" y="166" font-size="13" font-weight="700" fill="#0f172a">ci.yml</text>
+      <text x="326" y="184" font-size="11" fill="#334155">uv sync --frozen + pytest (59 tests)</text>
+      <text x="326" y="199" font-size="11" fill="#475569">docker build check (push: false)</text>
+
+      <!-- Workflow deploy-stag.yml -->
+      <rect x="312" y="232" width="288" height="72" rx="6" fill="#005f73" stroke="#005f73" stroke-width="1.5" />
+      <text x="326" y="254" font-size="13" font-weight="700" fill="#ffffff">deploy-stag.yml</text>
+      <text x="326" y="272" font-size="11" fill="#ffffff">pytest + OIDC (AWS_ROLE_ARN)</text>
+      <text x="326" y="288" font-size="11" fill="#e2e8f0">QEMU linux/arm64 + cache GHA + ECS</text>
+
+      <!-- Workflow deploy-prod.yml -->
+      <rect x="312" y="326" width="288" height="76" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 4" />
+      <text x="326" y="348" font-size="13" font-weight="700" fill="#0f172a">deploy-prod.yml (preparado)</text>
+      <text x="326" y="366" font-size="11" fill="#334155">OIDC + re-tag ECR (sin recompilar)</text>
+      <text x="326" y="382" font-size="11" fill="#475569">stag-&lt;sha&gt; -&gt; prod-&lt;sha&gt; + prod-latest</text>
+
+      <!-- Zone 3: AWS -->
+      <rect x="658" y="84" width="298" height="340" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+      <text x="674" y="108" font-size="11" font-weight="700" letter-spacing="0.8" fill="#475569">3. AWS (EDX-INFRA-TOOLS · EU-WEST-1)</text>
+      <text x="674" y="124" font-size="12" font-weight="600" fill="#0f172a">OIDC, ECR y ECS (Terraform)</text>
+
+      <!-- IAM OIDC -->
+      <rect x="674" y="144" width="266" height="66" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+      <text x="688" y="166" font-size="13" font-weight="700" fill="#0f172a">IAM OIDC + ECR</text>
+      <text x="688" y="184" font-size="11" fill="#334155">github-actions-netbox-portal-deploy</text>
+      <text x="688" y="199" font-size="11" fill="#475569">Repo ECR: edx-netbox-portal (ARM64)</text>
+
+      <!-- ECS Stag -->
+      <rect x="674" y="232" width="266" height="72" rx="6" fill="rgba(0,95,115,0.08)" stroke="#005f73" stroke-width="2" />
+      <text x="688" y="254" font-size="13" font-weight="700" fill="#005f73">ECS Stag (Activo)</text>
+      <text x="688" y="272" font-size="11" fill="#0f172a">netbox-portal-stag-service</text>
+      <text x="688" y="288" font-size="11" fill="#334155">portal-stag.infra.edison.es</text>
+
+      <!-- ECS Prod -->
+      <rect x="674" y="326" width="266" height="76" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 4" />
+      <text x="688" y="348" font-size="13" font-weight="700" fill="#0f172a">ECS Prod (Pendiente Terraform)</text>
+      <text x="688" y="366" font-size="11" fill="#334155">netbox-portal-prod-service</text>
+      <text x="688" y="382" font-size="11" fill="#475569">Requiere portal_service en prod</text>
+
+      <!-- Connectors -->
+      <!-- dev -> ci.yml -->
+      <line x1="238" y1="177" x2="310" y2="177" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)" />
+      <!-- stag -> deploy-stag.yml -->
+      <line x1="238" y1="268" x2="310" y2="268" stroke="#005f73" stroke-width="2" marker-end="url(#arrow-accent)" />
+      <!-- main -> deploy-prod.yml -->
+      <line x1="238" y1="364" x2="310" y2="364" stroke="#334155" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrow)" />
+
+      <!-- deploy-stag -> IAM/ECR -->
+      <path d="M 600 250 L 636 250 L 636 177 L 672 177" fill="none" stroke="#0a6c74" stroke-width="1.8" marker-end="url(#arrow-link)" />
+      <!-- deploy-stag -> ECS Stag -->
+      <line x1="600" y1="268" x2="672" y2="268" stroke="#005f73" stroke-width="2" marker-end="url(#arrow-accent)" />
+      <!-- deploy-prod -> ECS Prod -->
+      <line x1="600" y1="364" x2="672" y2="364" stroke="#334155" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrow)" />
+
+      <!-- Footer -->
+      <text x="24" y="446" font-size="11" fill="#475569">Línea continua: flujo activo en stag/dev · Línea discontinua: flujo preparado para prod (requiere módulo portal_service en environments/prod).</text>
+    </svg>
+  </div>
+</body>
+</html>
