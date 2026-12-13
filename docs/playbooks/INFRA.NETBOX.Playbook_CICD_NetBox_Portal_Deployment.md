@@ -14,7 +14,7 @@ publish:
 > - **Propósito:** Procedimiento operativo paso a paso para validar, desplegar, verificar y revertir versiones de `netbox-portal` mediante GitHub Actions + AWS OIDC.
 > - **Cuenta AWS destino:** `edx-infra-tools` (`787392936675`) · Región: `eu-west-1`.
 > - **Estado actual:** Automatizado en `stag` (`portal-stag.infra.edison.es`). En `prod` queda preparado (`workflow_dispatch`) pendiente del módulo Terraform `portal_service` (Issue `#16`).
-> - **Arquitectura OIDC e IAM:** Consultar [Sección 3 de Arquitectura del Sistema](../arquitectura/INFRA.NETBOX.Arquitectura_Sistema.md#3-portal-de-operaciones-netbox-portal).
+> - **Arquitectura OIDC e IAM:** Consultar [Sección 5.3 de Arquitectura del Sistema](../arquitectura/INFRA.NETBOX.Arquitectura_Sistema.md#53-pipeline-cicd--portal-de-operaciones-netbox-portal).
 
 ### Control de Registro de Cambios
 
@@ -50,7 +50,7 @@ El pipeline ejecuta todas las comprobaciones, compilaciones Docker y despliegues
 
 ## 3. Prerrequisitos Operativos
 
-Antes de ejecutar o depurar los workflows de despliegue, verificar que están vigentes los requisitos de federación y Terraform definidos en [Arquitectura del Sistema (Sección 3)](../arquitectura/INFRA.NETBOX.Arquitectura_Sistema.md#3-portal-de-operaciones-netbox-portal):
+Antes de ejecutar o depurar los workflows de despliegue, verificar que están vigentes los requisitos de federación y Terraform definidos en [Arquitectura del Sistema (Sección 5.3)](../arquitectura/INFRA.NETBOX.Arquitectura_Sistema.md#53-pipeline-cicd--portal-de-operaciones-netbox-portal):
 
 1. **OIDC + Rol IAM en AWS (`netbox-deployment`):** `github-actions-netbox-portal-deploy` desplegado en `edx-infra-tools` (`787392936675`) con `sub` restringido a `stag` y `main` de `nemert73/netbox-portal`.
 2. **Secret en GitHub (`nemert73/netbox-portal`):** `AWS_ROLE_ARN` configurado con el ARN del rol IAM (sin claves estáticas).
