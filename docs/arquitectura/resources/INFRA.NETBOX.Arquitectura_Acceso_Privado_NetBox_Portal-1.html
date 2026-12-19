@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arquitectura de Acceso Privado a NetBox y Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #ffffff;
+      --paper-2: #f8fafc;
+      --ink: #0f172a;
+      --ink-strong: #ffffff;
+      --muted: #334155;
+      --soft: #475569;
+      --rule: rgba(15, 23, 42, 0.12);
+      --rule-solid: #cbd5e1;
+      --accent: #005f73;
+      --accent-tint: rgba(0, 95, 115, 0.08);
+      --link: #0a6c74;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Geist', system-ui, -apple-system, sans-serif;
+      padding: 20px;
+    }
+    .page {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+    .header {
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--rule-solid);
+    }
+    .header-eyebrow {
+      font-family: 'Geist Mono', ui-monospace, monospace;
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--soft);
+      margin-bottom: 4px;
+    }
+    h1 {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 1.75rem;
+      font-weight: 400;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+    .diagram-container {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--paper);
+    }
+    svg {
+      display: block;
+      width: 100%;
+      min-width: 1020px;
+      height: auto;
+      background: var(--paper);
+    }
+    @media print {
+      body { padding: 0; }
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="header">
+      <div class="header-eyebrow">INFRA.NETBOX · ARQUITECTURA DE ACCESO PRIVADO · EU-WEST-1</div>
+      <h1>Acceso Privado a NetBox y Portal vía VPN, TGW y Private ALB</h1>
+    </div>
+    <div class="diagram-container">
+      <svg viewBox="0 0 1020 532" width="1020" height="532" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="netbox-access-title netbox-access-desc">
+        <title id="netbox-access-title">Arquitectura de Acceso Privado a NetBox y Portal</title>
+        <desc id="netbox-access-desc">Flujo end-to-end desde clientes VPN y redes físicas a través de FortiGate HUB-0/HUB-2 sin NAT, AWS Transit Gateway, Private ALB en edx-networking con TLS 1.3 y reglas por host-header, hacia los servicios ECS en edx-infra-tools mediante VPC Peering y DNS Split-Horizon.</desc>
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155" />
+          </marker>
+          <marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#005f73" />
+          </marker>
+          <marker id="arrow-link" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0a6c74" />
+          </marker>
+        </defs>
+
+        <!-- ZONES (drawn first) -->
+        <!-- Zone 1: ON-PREM & VPN -->
+        <rect x="20" y="20" width="224" height="444" rx="8" fill="rgba(15,23,42,0.02)" stroke="rgba(15,23,42,0.12)" stroke-width="1" />
+        <rect x="52" y="14" width="160" height="14" rx="2" fill="#ffffff" />
+        <text x="132" y="24" fill="#475569" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.14em">ON-PREM &amp; VPN CLIENT</text>
+
+        <!-- Zone 2: EDX-NETWORKING -->
+        <rect x="284" y="20" width="348" height="444" rx="8" fill="rgba(15,23,42,0.02)" stroke="rgba(15,23,42,0.12)" stroke-width="1" />
+        <rect x="348" y="14" width="220" height="14" rx="2" fill="#ffffff" />
+        <text x="458" y="24" fill="#475569" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.14em">EDX-NETWORKING · 10.100.0.0/16</text>
+
+        <!-- Zone 3: EDX-INFRA-TOOLS -->
+        <rect x="676" y="20" width="324" height="444" rx="8" fill="rgba(15,23,42,0.02)" stroke="rgba(15,23,42,0.12)" stroke-width="1" />
+        <rect x="724" y="14" width="228" height="14" rx="2" fill="#ffffff" />
+        <text x="838" y="24" fill="#475569" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.14em">EDX-INFRA-TOOLS · 10.105.0.0/22</text>
+
+        <!-- ARROWS (drawn before boxes) -->
+        <!-- 1. VPN/Oficinas -> FortiGate HUB-0/2 -->
+        <line x1="132" y1="120" x2="132" y2="176" stroke="#334155" stroke-width="1.2" marker-end="url(#arrow)" />
+        <rect x="96" y="140" width="72" height="16" rx="2" fill="#ffffff" />
+        <text x="132" y="151" fill="#334155" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">TLS / LAN</text>
+
+        <!-- 2. FortiGate HUB-0/2 -> TGW -->
+        <path d="M 224,212 H 256 Q 264,212 264,204 V 96 Q 264,88 272,88 H 304" fill="none" stroke="#334155" stroke-width="1.2" marker-end="url(#arrow)" />
+        <rect x="234" y="140" width="60" height="16" rx="2" fill="#ffffff" />
+        <text x="264" y="151" fill="#334155" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">NO NAT</text>
+
+        <!-- 3. TGW -> Private ALB (focal path) -->
+        <line x1="376" y1="120" x2="376" y2="176" stroke="#005f73" stroke-width="1.6" marker-end="url(#arrow-accent)" />
+        <rect x="336" y="140" width="80" height="16" rx="2" fill="#ffffff" />
+        <text x="376" y="151" fill="#005f73" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600" text-anchor="middle" letter-spacing="0.06em">HTTPS 443</text>
+
+        <!-- 4. Route 53 Private -> Private ALB (DNS A Alias, dashed) -->
+        <line x1="540" y1="120" x2="540" y2="176" stroke="#475569" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)" />
+        <rect x="504" y="140" width="72" height="16" rx="2" fill="#ffffff" />
+        <text x="540" y="151" fill="#475569" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">A ALIAS</text>
+
+        <!-- 5. AD DNS Azure -> Private ALB (DNS CNAME, dashed) -->
+        <path d="M 224,332 H 368 Q 376,332 376,324 V 256" fill="none" stroke="#475569" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)" />
+        <rect x="276" y="324" width="60" height="16" rx="2" fill="#ffffff" />
+        <text x="306" y="335" fill="#475569" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">CNAME</text>
+
+        <!-- 6. Private ALB -> NetBox Prod :8080 (Rule 110, focal) -->
+        <path d="M 612,196 H 644 Q 652,196 652,188 V 96 Q 652,88 660,88 H 696" fill="none" stroke="#005f73" stroke-width="1.6" marker-end="url(#arrow-accent)" />
+        <rect x="618" y="128" width="68" height="16" rx="2" fill="#ffffff" />
+        <text x="652" y="139" fill="#005f73" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600" text-anchor="middle" letter-spacing="0.06em">R110 :8080</text>
+
+        <!-- 7. Private ALB -> NetBox Stag :8080 (Rule 310) -->
+        <line x1="612" y1="216" x2="696" y2="216" stroke="#0a6c74" stroke-width="1.2" marker-end="url(#arrow-link)" />
+        <rect x="620" y="208" width="68" height="16" rx="2" fill="#ffffff" />
+        <text x="654" y="219" fill="#0a6c74" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">R310 :8080</text>
+
+        <!-- 8. Private ALB -> Portal Stag :8085 (Rule 320) -->
+        <path d="M 612,236 H 644 Q 652,236 652,244 V 324 Q 652,332 660,332 H 696" fill="none" stroke="#0a6c74" stroke-width="1.2" marker-end="url(#arrow-link)" />
+        <rect x="618" y="276" width="68" height="16" rx="2" fill="#ffffff" />
+        <text x="652" y="287" fill="#0a6c74" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">R320 :8085</text>
+
+        <!-- Peering Badge between VPCs (clear space in Zone 2 bottom) -->
+        <rect x="456" y="424" width="156" height="20" rx="4" fill="#ffffff" />
+        <rect x="456" y="424" width="156" height="20" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
+        <text x="534" y="437" fill="#475569" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">pcx-057b2c374473c36bb</text>
+
+        <!-- NODES (opaque mask + styled rect) -->
+        <!-- Node 1: Clientes VPN / Oficinas -->
+        <rect x="40" y="52" width="184" height="68" rx="6" fill="#ffffff" />
+        <rect x="40" y="52" width="184" height="68" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+        <rect x="52" y="60" width="52" height="14" rx="2" fill="rgba(15,23,42,0.06)" />
+        <text x="78" y="70" fill="#475569" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.14em">CLIENT</text>
+        <text x="52" y="92" fill="#0f172a" font-size="12" font-family="'Geist', system-ui, sans-serif" font-weight="600">VPN / Oficinas</text>
+        <text x="52" y="108" fill="#475569" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">10.121.148/152.0/24 · LAN</text>
+
+        <!-- Node 2: FortiGate HUB-0/HUB-2 -->
+        <rect x="40" y="176" width="184" height="72" rx="6" fill="#ffffff" />
+        <rect x="40" y="176" width="184" height="72" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.2" />
+        <rect x="52" y="184" width="60" height="14" rx="2" fill="rgba(15,23,42,0.06)" />
+        <text x="82" y="194" fill="#475569" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.14em">FIREWALL</text>
+        <text x="52" y="216" fill="#0f172a" font-size="12" font-family="'Geist', system-ui, sans-serif" font-weight="600">FortiGate HUB-0/2</text>
+        <text x="52" y="232" fill="#475569" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Sin NAT · IPSec hacia TGW</text>
+
+        <!-- Node 3: AD DNS Azure -->
+        <rect x="40" y="296" width="184" height="72" rx="6" fill="#ffffff" />
+        <rect x="40" y="296" width="184" height="72" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+        <rect x="52" y="304" width="68" height="14" rx="2" fill="rgba(15,23,42,0.06)" />
+        <text x="86" y="314" fill="#475569" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.14em">SPLIT-DNS</text>
+        <text x="52" y="336" fill="#0f172a" font-size="12" font-family="'Geist', system-ui, sans-serif" font-weight="600">AD Azure DNS</text>
+        <text x="52" y="352" fill="#475569" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">10.10.2.4 / .5 · CNAME ALB</text>
+
+        <!-- Node 4: Transit Gateway -->
+        <rect x="304" y="52" width="148" height="68" rx="6" fill="#ffffff" />
+        <rect x="304" y="52" width="148" height="68" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.2" />
+        <rect x="316" y="60" width="52" height="14" rx="2" fill="rgba(15,23,42,0.06)" />
+        <text x="342" y="70" fill="#475569" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.14em">TRANSIT</text>
+        <text x="316" y="92" fill="#0f172a" font-size="12" font-family="'Geist', system-ui, sans-serif" font-weight="600">AWS TGW</text>
+        <text x="316" y="108" fill="#475569" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">tgw-0fc3fc1ed4bc6ae37</text>
+
+        <!-- Node 5: Route 53 Private Zone -->
+        <rect x="468" y="52" width="144" height="68" rx="6" fill="#ffffff" />
+        <rect x="468" y="52" width="144" height="68" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+        <rect x="480" y="60" width="52" height="14" rx="2" fill="rgba(15,23,42,0.06)" />
+        <text x="506" y="70" fill="#475569" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.14em">DNS ZONE</text>
+        <text x="480" y="92" fill="#0f172a" font-size="12" font-family="'Geist', system-ui, sans-serif" font-weight="600">Route 53 Private</text>
+        <text x="480" y="108" fill="#475569" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">infra.edison.es. (A)</text>
+
+        <!-- Node 6: Private ALB (FOCAL #1) -->
+        <rect x="304" y="176" width="308" height="80" rx="6" fill="#ffffff" />
+        <rect x="304" y="176" width="308" height="80" rx="6" fill="rgba(0,95,115,0.08)" stroke="#005f73" stroke-width="1.6" />
+        <rect x="316" y="184" width="84" height="14" rx="2" fill="#005f73" />
+        <text x="358" y="194" fill="#ffffff" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600" text-anchor="middle" letter-spacing="0.14em">INGRESS ALB</text>
+        <text x="316" y="218" fill="#0f172a" font-size="12" font-family="'Geist', system-ui, sans-serif" font-weight="600">edx-networking-private-alb</text>
+        <text x="316" y="234" fill="#334155" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">10.100.137.171 / 10.100.146.19 · TLS 1.3</text>
+        <text x="316" y="247" fill="#475569" font-size="8" font-family="'Geist Mono', ui-monospace, monospace">Cert *.infra.edison.es · Default 404</text>
+
+        <!-- Node 7: NetBox Prod ECS (FOCAL #2) -->
+        <rect x="696" y="52" width="284" height="72" rx="6" fill="#ffffff" />
+        <rect x="696" y="52" width="284" height="72" rx="6" fill="rgba(0,95,115,0.08)" stroke="#005f73" stroke-width="1.6" />
+        <rect x="708" y="60" width="76" height="14" rx="2" fill="#005f73" />
+        <text x="746" y="70" fill="#ffffff" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600" text-anchor="middle" letter-spacing="0.14em">ECS PROD</text>
+        <text x="708" y="92" fill="#0f172a" font-size="12" font-family="'Geist', system-ui, sans-serif" font-weight="600">netbox.infra.edison.es</text>
+        <text x="708" y="108" fill="#334155" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">tg-netbox-infra-8080 -&gt; 10.105.0.47:8080</text>
+
+        <!-- Node 8: NetBox Stag ECS -->
+        <rect x="696" y="180" width="284" height="72" rx="6" fill="#ffffff" />
+        <rect x="696" y="180" width="284" height="72" rx="6" fill="#ffffff" stroke="#0a6c74" stroke-width="1.2" />
+        <rect x="708" y="188" width="76" height="14" rx="2" fill="rgba(10,108,116,0.12)" />
+        <text x="746" y="198" fill="#0a6c74" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.14em">ECS STAG</text>
+        <text x="708" y="220" fill="#0f172a" font-size="12" font-family="'Geist', system-ui, sans-serif" font-weight="600">netbox-stag.infra.edison.es</text>
+        <text x="708" y="236" fill="#475569" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">tg-netbox-stag-8080 -&gt; 10.105.0.24:8080</text>
+
+        <!-- Node 9: Portal Stag ECS -->
+        <rect x="696" y="296" width="284" height="72" rx="6" fill="#ffffff" />
+        <rect x="696" y="296" width="284" height="72" rx="6" fill="#ffffff" stroke="#0a6c74" stroke-width="1.2" />
+        <rect x="708" y="304" width="76" height="14" rx="2" fill="rgba(10,108,116,0.12)" />
+        <text x="746" y="314" fill="#0a6c74" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.14em">ECS STAG</text>
+        <text x="708" y="336" fill="#0f172a" font-size="12" font-family="'Geist', system-ui, sans-serif" font-weight="600">portal-stag.infra.edison.es</text>
+        <text x="708" y="352" fill="#475569" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">tg-portal-stag-8085 -&gt; 10.105.0.24:8085</text>
+
+        <!-- Node 10: Portal Prod (Despliegue futuro) -->
+        <rect x="696" y="384" width="284" height="64" rx="6" fill="#ffffff" />
+        <rect x="696" y="384" width="284" height="64" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,3" />
+        <rect x="708" y="392" width="76" height="14" rx="2" fill="rgba(15,23,42,0.06)" />
+        <text x="746" y="402" fill="#475569" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.14em">ECS PROD</text>
+        <text x="708" y="422" fill="#334155" font-size="12" font-family="'Geist', system-ui, sans-serif" font-weight="600">portal.infra.edison.es</text>
+        <text x="708" y="438" fill="#475569" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Despliegue futuro</text>
+
+        <!-- LEGEND STRIP (bottom) -->
+        <line x1="20" y1="484" x2="1000" y2="484" stroke="#cbd5e1" stroke-width="1" />
+        <rect x="20" y="500" width="16" height="12" rx="2" fill="rgba(0,95,115,0.08)" stroke="#005f73" stroke-width="1.4" />
+        <text x="44" y="510" fill="#334155" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Ruta / Servicio Focal (Prod)</text>
+
+        <rect x="236" y="500" width="16" height="12" rx="2" fill="#ffffff" stroke="#0a6c74" stroke-width="1.2" />
+        <text x="260" y="510" fill="#334155" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Servicio Staging (:8080 / :8085)</text>
+
+        <rect x="468" y="500" width="16" height="12" rx="2" fill="#f8fafc" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2" />
+        <text x="492" y="510" fill="#334155" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">Despliegue futuro</text>
+
+        <line x1="616" y1="506" x2="644" y2="506" stroke="#475569" stroke-width="1" stroke-dasharray="4,3" />
+        <text x="652" y="510" fill="#334155" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">DNS Split-Horizon</text>
+
+        <text x="1000" y="510" fill="#475569" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">SG ECS: sg-06e304ee69461d0ce</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

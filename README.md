@@ -20,6 +20,7 @@ Este repositorio actúa como **fuente de verdad documental** del workspace multi
 
 - [Guía del Workspace de los Tres Repositorios](docs/guias/INFRA.NETBOX.Guia_Workspace_Repositorios.md)
 - [Arquitectura del Sistema (LLD)](docs/arquitectura/INFRA.NETBOX.Arquitectura_Sistema.md)
+- [Arquitectura de Acceso Privado a NetBox y Portal](docs/arquitectura/INFRA.NETBOX.Arquitectura_Acceso_Privado_NetBox_Portal.md)
 - [Manual Operativo del Equipo](docs/guias/INFRA.NETBOX.Manual_Operativo_Equipo.md)
 - [Procedimiento Maestro de Ingesta y Gestión de NetBox](docs/guias/INFRA.NETBOX.Procedimiento_Ingesta_Gestion_NetBox.md)
 - [Análisis de Diferencias CMDB vs NetBox](docs/planificacion/INFRA.NETBOX.Analisis_Diferencias_CMDB_vs_NetBox.md)
