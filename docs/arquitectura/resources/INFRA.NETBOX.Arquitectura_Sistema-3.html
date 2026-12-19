@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Extensiones de NetBox — Plugins y Custom Scripts</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #ffffff;
+      --paper-2: #f8fafc;
+      --ink: #0f172a;
+      --muted: #334155;
+      --soft: #475569;
+      --rule-solid: #cbd5e1;
+      --accent: #005f73;
+      --accent-tint: rgba(0, 95, 115, 0.08);
+      --link: #0a6c74;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Geist', system-ui, -apple-system, sans-serif;
+      padding: 20px;
+    }
+    .page { max-width: 1000px; margin: 0 auto; }
+    .eyebrow {
+      font-family: 'Geist Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--soft);
+      margin-bottom: 4px;
+    }
+    h1 {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 28px;
+      font-weight: 400;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+    .svg-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--rule-solid);
+      border-radius: 8px;
+      background: var(--paper);
+    }
+    svg {
+      display: block;
+      width: 100%;
+      min-width: 960px;
+      height: auto;
+      background: var(--paper);
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="eyebrow">SECCIÓN 2 · CAPA DE EXTENSIBILIDAD</div>
+    <h1>Extensiones de NetBox — Plugins UI/Modelo y Custom Scripts</h1>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 960 440" width="960" height="440" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="arq-ext-title arq-ext-desc">
+        <title id="arq-ext-title">Extensiones de NetBox — Plugins y Custom Scripts</title>
+        <desc id="arq-ext-desc">Arquitectura de capas mostrando los tres plugins instalados (netbox-qrcode, nextbox-ui-plugin y netbox-custom-objects) sobre el núcleo NetBox v4.7.3 y los dos grupos de Custom Scripts ejecutados en netbox-worker.</desc>
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155" />
+          </marker>
+          <marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#005f73" />
+          </marker>
+        </defs>
+
+        <rect x="0" y="0" width="960" height="440" fill="#ffffff" />
+
+        <!-- Top Layer Group: Plugins -->
+        <rect x="24" y="20" width="912" height="120" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+        <text x="40" y="42" font-family="'Geist Mono', monospace" font-size="10.5" font-weight="600" fill="#475569">CAPA DE PLUGINS INSTALADOS (UI + MODELO DE DATOS)</text>
+
+        <!-- Bottom Layer Group: Custom Scripts -->
+        <rect x="24" y="264" width="912" height="116" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+        <text x="40" y="286" font-family="'Geist Mono', monospace" font-size="10.5" font-weight="600" fill="#475569">CAPA DE AUTOMATIZACIÓN NATIVA (CUSTOM SCRIPTS EN NETBOX-WORKER)</text>
+
+        <!-- CONNECTORS (drawn before nodes) -->
+        <!-- Plugins -> Core -->
+        <path d="M 180 128 L 180 164" fill="none" stroke="#005f73" stroke-width="1.5" marker-end="url(#arrow-accent)" />
+        <path d="M 480 128 L 480 164" fill="none" stroke="#005f73" stroke-width="1.5" marker-end="url(#arrow-accent)" />
+        <path d="M 780 128 L 780 164" fill="none" stroke="#005f73" stroke-width="1.5" marker-end="url(#arrow-accent)" />
+
+        <!-- Core -> Custom Scripts -->
+        <path d="M 260 236 L 260 296" fill="none" stroke="#005f73" stroke-width="1.5" marker-end="url(#arrow-accent)" />
+        <path d="M 700 236 L 700 296" fill="none" stroke="#005f73" stroke-width="1.5" marker-end="url(#arrow-accent)" />
+
+        <!-- TOP NODES: 3 Plugins -->
+        <rect x="44" y="56" width="272" height="72" rx="6" fill="#ffffff" />
+        <rect x="44" y="56" width="272" height="72" rx="6" fill="#ffffff" stroke="#0a6c74" stroke-width="1.5" />
+        <rect x="56" y="66" width="76" height="16" rx="2" fill="#e2e8f0" />
+        <text x="62" y="78" font-family="'Geist Mono', monospace" font-size="9" font-weight="600" fill="#0a6c74">ETIQUETADO</text>
+        <text x="56" y="100" font-family="'Geist', sans-serif" font-size="13.5" font-weight="600" fill="#0f172a">netbox-qrcode</text>
+        <text x="56" y="116" font-family="'Geist Mono', monospace" font-size="10" fill="#475569">Códigos QR en Racks y Equipos</text>
+
+        <rect x="344" y="56" width="272" height="72" rx="6" fill="#ffffff" />
+        <rect x="344" y="56" width="272" height="72" rx="6" fill="#ffffff" stroke="#0a6c74" stroke-width="1.5" />
+        <rect x="356" y="66" width="76" height="16" rx="2" fill="#e2e8f0" />
+        <text x="362" y="78" font-family="'Geist Mono', monospace" font-size="9" font-weight="600" fill="#0a6c74">TOPOLOGÍA</text>
+        <text x="356" y="100" font-family="'Geist', sans-serif" font-size="13.5" font-weight="600" fill="#0f172a">nextbox-ui-plugin</text>
+        <text x="356" y="116" font-family="'Geist Mono', monospace" font-size="10" fill="#475569">Mapas interactivos L2/L3</text>
+
+        <rect x="644" y="56" width="272" height="72" rx="6" fill="#ffffff" />
+        <rect x="644" y="56" width="272" height="72" rx="6" fill="#ffffff" stroke="#0a6c74" stroke-width="1.5" />
+        <rect x="656" y="66" width="96" height="16" rx="2" fill="#e2e8f0" />
+        <text x="662" y="78" font-family="'Geist Mono', monospace" font-size="9" font-weight="600" fill="#0a6c74">MODELO DATOS</text>
+        <text x="656" y="100" font-family="'Geist', sans-serif" font-size="13.5" font-weight="600" fill="#0f172a">netbox-custom-objects</text>
+        <text x="656" y="116" font-family="'Geist Mono', monospace" font-size="10" fill="#475569">Entidades extendidas (sim_card)</text>
+
+        <!-- MIDDLE BAND: NetBox Core Image (FOCAL) -->
+        <rect x="44" y="164" width="872" height="72" rx="6" fill="#ffffff" />
+        <rect x="44" y="164" width="872" height="72" rx="6" fill="rgba(0,95,115,0.08)" stroke="#005f73" stroke-width="2" />
+        <rect x="60" y="176" width="152" height="18" rx="2" fill="#005f73" />
+        <text x="66" y="189" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#ffffff">IMAGEN UNIFICADA ARM64</text>
+        <text x="60" y="218" font-family="'Geist', sans-serif" font-size="16" font-weight="700" fill="#0f172a">NetBox v4.7.3 — edx-netbox-custom</text>
+        <text x="456" y="204" font-family="'Geist Mono', monospace" font-size="10.5" fill="#334155">Mismo artefacto en netbox-web y netbox-worker</text>
+        <text x="456" y="222" font-family="'Geist Mono', monospace" font-size="10.5" fill="#475569">ORM Django · REST API · Event Rules · RQ Scheduler</text>
+
+        <!-- BOTTOM NODES: 2 Groups of Custom Scripts -->
+        <rect x="44" y="296" width="424" height="72" rx="6" fill="#ffffff" />
+        <rect x="44" y="296" width="424" height="72" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.5" />
+        <rect x="56" y="306" width="164" height="16" rx="2" fill="#e2e8f0" />
+        <text x="62" y="318" font-family="'Geist Mono', monospace" font-size="9" font-weight="600" fill="#334155">ASISTENTES GUI (ON-DEMAND)</text>
+        <text x="56" y="340" font-family="'Geist', sans-serif" font-size="13.5" font-weight="600" fill="#0f172a">Asistentes Operativos de Equipo</text>
+        <text x="56" y="356" font-family="'Geist Mono', monospace" font-size="10" fill="#475569">DeviceWizard · IPAMQuickAllocate · DeviceLifecycle</text>
+
+        <rect x="492" y="296" width="424" height="72" rx="6" fill="#ffffff" />
+        <rect x="492" y="296" width="424" height="72" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.5" />
+        <rect x="504" y="306" width="144" height="16" rx="2" fill="#e2e8f0" />
+        <text x="510" y="318" font-family="'Geist Mono', monospace" font-size="9" font-weight="600" fill="#334155">PROGRAMADOS (1440 MIN)</text>
+        <text x="504" y="340" font-family="'Geist', sans-serif" font-size="13.5" font-weight="600" fill="#0f172a">Sincronización Freshservice (Batch)</text>
+        <text x="504" y="356" font-family="'Geist Mono', monospace" font-size="10" fill="#475569">locations_daily · sims_daily · assets_daily</text>
+
+        <!-- Legend strip -->
+        <line x1="24" y1="396" x2="936" y2="396" stroke="#cbd5e1" stroke-width="1" />
+        <rect x="24" y="412" width="16" height="12" rx="2" fill="rgba(0,95,115,0.08)" stroke="#005f73" stroke-width="1.5" />
+        <text x="48" y="422" font-family="'Geist', sans-serif" font-size="11.5" fill="#334155">Imagen base unificada (Focal)</text>
+
+        <rect x="256" y="412" width="16" height="12" rx="2" fill="#ffffff" stroke="#0a6c74" stroke-width="1.5" />
+        <text x="280" y="422" font-family="'Geist', sans-serif" font-size="11.5" fill="#334155">Plugin Django (UI / Modelo)</text>
+
+        <rect x="476" y="412" width="16" height="12" rx="2" fill="#ffffff" stroke="#334155" stroke-width="1.5" />
+        <text x="500" y="422" font-family="'Geist', sans-serif" font-size="11.5" fill="#334155">Custom Script ejecutado en netbox-worker</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

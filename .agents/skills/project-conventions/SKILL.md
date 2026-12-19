@@ -5,21 +5,34 @@ description: Convenciones locales y taxonomía de carpetas para el proyecto infr
 
 # Convenciones Locales del Proyecto: infra-netbox-management
 
-Directrices de ubicación y taxonomía para artefactos, código fuente y documentación en este espacio de trabajo.
+Directrices de ubicación, metadatos documentales y taxonomía para artefactos, código fuente y documentación en este espacio de trabajo. Este repositorio actúa como **fuente de verdad documental** del workspace multi-repositorio `infra-netbox-management.code-workspace` (`infra-netbox-management`, `netbox-deployment`, `netbox-portal`).
+
+## Metadatos del Proyecto (`document-creator`)
+
+- `DOC_PREFIX`: `INFRA.NETBOX`
+- `CONFLUENCE_SPACE`: `MYCFLE`
+- `FRESHSERVICE_FOLDER_ID`: `53000044362`
 
 ## Taxonomía de Carpetas Estándar
 
-| Carpeta | Descripción / Función |
+| Carpeta | Función / Descripción |
 | :--- | :--- |
-| `src/` | Código fuente principal de la aplicación, módulos y paquetes Python (`src-layout`). |
-| `docs/` | Documentación técnica, manuales operativos, especificaciones y diagramas. |
+| `src/` | Código fuente principal de la aplicación, módulos y paquetes Python (`src-layout`, paquete `netbox_ingest`). |
+| `docs/` | Documentación técnica, manuales operativos, especificaciones, playbooks y diagramas (`arquitectura/`, `guias/`, `planificacion/`, `playbooks/`). |
 | `inputs/` | Datos de entrada, recursos, volcados JSON/CSV, inventarios y especificaciones de referencia. |
-| `scripts/` | Scripts de soporte, automatización operativa, normalización e ingesta puntual. |
-| `tests/` | Pruebas unitarias, de integración y fixtures de pytest. |
+| `scripts/` | Scripts de soporte, automatización operativa, utilidades CLI, normalización e ingesta puntual. |
+| `tests/` | Pruebas unitarias, de integración y fixtures de `pytest`. |
+
+### Carpetas Adicionales del Proyecto
+
+| Carpeta | Función / Descripción |
+| :--- | :--- |
+| `docker/` | Configuraciones Docker auxiliares del proyecto (p. ej. `docker/bridge/`). |
 
 ## Reglas de Ubicación de Entregables
+
 - **Lógica de negocio y módulos**: Ubicar siempre en `src/` dentro del paquete correspondiente.
-- **Documentación y procedimientos**: Ubicar en `docs/`.
+- **Documentación y procedimientos**: Ubicar en `docs/` bajo la subcarpeta temática (`arquitectura/`, `guias/`, `planificacion/`, `playbooks/`) con nomenclatura `INFRA.NETBOX.[NombreDoc].md`.
 - **Datos y referencias**: Guardar archivos de soporte, JSONs/CSVs de insumo en `inputs/`.
 - **Scripts operacionales**: Colocar scripts ejecutables auxiliares en `scripts/`.
 - **Tests**: Ubicar pruebas y fixtures bajo `tests/`.

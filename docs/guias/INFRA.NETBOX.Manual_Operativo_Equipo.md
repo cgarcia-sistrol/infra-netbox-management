@@ -57,7 +57,7 @@ Este manual establece el estándar operativo para los administradores de sistema
 
 * **URL de Producción (NetBox Core)**: [https://netbox.infra.edison.es](https://netbox.infra.edison.es)
 * **Portal de Operaciones (Staging)**: [https://portal-stag.infra.edison.es](https://portal-stag.infra.edison.es) (`netbox-portal`)
-* **Catálogo de Asistentes (Custom Scripts)**: [https://netbox.infra.edison.es/extras/scripts/](https://netbox.infra.edison.es/extras/scripts/) (ver [Playbook de Asistentes Custom Scripts](playbooks/INFRA.NETBOX.Playbook_Asistentes_Custom_Scripts.md))
+* **Catálogo de Asistentes (Custom Scripts)**: [https://netbox.infra.edison.es/extras/scripts/](https://netbox.infra.edison.es/extras/scripts/) (ver [Playbook de Asistentes Custom Scripts](../playbooks/INFRA.NETBOX.Playbook_Asistentes_Custom_Scripts.md))
 * **Guía del Workspace (3 repositorios)**: [Guía del Workspace de Repositorios](INFRA.NETBOX.Guia_Workspace_Repositorios.md)
 * **Autenticación**: Credenciales nominales corporativas (SSO Entra ID).
 

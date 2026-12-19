@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mapa de Contexto — Ecosistema NetBox Edison Next</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #ffffff;
+      --paper-2: #f8fafc;
+      --ink: #0f172a;
+      --muted: #334155;
+      --soft: #475569;
+      --rule: rgba(15, 23, 42, 0.12);
+      --rule-solid: #cbd5e1;
+      --accent: #005f73;
+      --accent-tint: rgba(0, 95, 115, 0.08);
+      --link: #0a6c74;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Geist', system-ui, -apple-system, sans-serif;
+      padding: 20px;
+    }
+    .page { max-width: 1000px; margin: 0 auto; }
+    .eyebrow {
+      font-family: 'Geist Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--soft);
+      margin-bottom: 4px;
+    }
+    h1 {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 28px;
+      font-weight: 400;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+    .svg-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--rule-solid);
+      border-radius: 8px;
+      background: var(--paper);
+    }
+    svg {
+      display: block;
+      width: 100%;
+      min-width: 960px;
+      height: auto;
+      background: var(--paper);
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="eyebrow">C4 NIVEL 1 · CONTEXTO DEL ECOSISTEMA</div>
+    <h1>Ecosistema NetBox — Vista Global de Integraciones</h1>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 960 400" width="960" height="400" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="arq-ctx-title arq-ctx-desc">
+        <title id="arq-ctx-title">Mapa de Contexto del Ecosistema NetBox</title>
+        <desc id="arq-ctx-desc">Vista global de alto nivel mostrando cómo el equipo IT accede mediante Entra ID a NetBox Core y netbox-portal, y cómo NetBox se integra con Freshservice CMDB y AWS SESv2.</desc>
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155" />
+          </marker>
+          <marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#005f73" />
+          </marker>
+          <marker id="arrow-link" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0a6c74" />
+          </marker>
+        </defs>
+
+        <!-- Background -->
+        <rect x="0" y="0" width="960" height="400" fill="#ffffff" />
+
+        <!-- AWS Account Boundary -->
+        <rect x="280" y="24" width="384" height="304" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="6 4" />
+        <text x="296" y="46" font-family="'Geist Mono', monospace" font-size="10.5" font-weight="600" fill="#475569">AWS · EDX-INFRA-TOOLS (EU-WEST-1)</text>
+
+        <!-- CONNECTORS (drawn before nodes) -->
+        <!-- Equipo IT -> NetBox Core (top route) -->
+        <path d="M 216 116 L 328 116" fill="none" stroke="#005f73" stroke-width="1.6" marker-end="url(#arrow-accent)" />
+        <rect x="232" y="92" width="76" height="16" fill="#ffffff" />
+        <text x="270" y="104" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#005f73">SAML SSO</text>
+
+        <!-- Equipo IT -> netbox-portal (lower route) -->
+        <path d="M 124 188 L 124 252 Q 124 260 132 260 L 328 260" fill="none" stroke="#0a6c74" stroke-width="1.6" marker-end="url(#arrow-link)" />
+        <rect x="168" y="236" width="92" height="16" fill="#ffffff" />
+        <text x="214" y="248" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#0a6c74">OIDC + RBAC</text>
+
+        <!-- netbox-portal -> NetBox Core (vertical internal) -->
+        <path d="M 472 220 L 472 184" fill="none" stroke="#0a6c74" stroke-width="1.6" marker-end="url(#arrow-link)" />
+        <rect x="480" y="194" width="76" height="16" fill="#f8fafc" />
+        <text x="518" y="206" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#0a6c74">REST API</text>
+
+        <!-- NetBox Core <-> Freshservice -->
+        <path d="M 616 116 L 732 116" fill="none" stroke="#005f73" stroke-width="1.6" marker-start="url(#arrow-accent)" marker-end="url(#arrow-accent)" />
+        <rect x="632" y="92" width="84" height="16" fill="#ffffff" />
+        <text x="674" y="104" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#005f73">SYNC HÍBRIDA</text>
+
+        <!-- NetBox Core -> AWS SESv2 -->
+        <path d="M 616 152 L 680 152 Q 688 152 688 160 L 688 252 Q 688 260 696 260 L 732 260" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrow)" />
+        <rect x="644" y="200" width="88" height="16" fill="#ffffff" />
+        <text x="688" y="212" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#334155">ALERTAS MAIL</text>
+
+        <!-- NODES -->
+        <!-- Node 1: Equipo IT / Entra ID -->
+        <rect x="32" y="84" width="184" height="104" rx="6" fill="#ffffff" />
+        <rect x="32" y="84" width="184" height="104" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.5" />
+        <rect x="44" y="96" width="76" height="18" rx="2" fill="#e2e8f0" />
+        <text x="50" y="109" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#334155">ACTORES</text>
+        <text x="44" y="136" font-family="'Geist', sans-serif" font-size="14" font-weight="600" fill="#0f172a">Equipo IT / Red</text>
+        <text x="44" y="156" font-family="'Geist Mono', monospace" font-size="10.5" fill="#475569">Microsoft Entra ID</text>
+        <text x="44" y="172" font-family="'Geist Mono', monospace" font-size="10.5" fill="#475569">Viewer · Operator · Admin</text>
+
+        <!-- Node 2: NetBox Core (FOCAL) -->
+        <rect x="328" y="68" width="288" height="116" rx="6" fill="#ffffff" />
+        <rect x="328" y="68" width="288" height="116" rx="6" fill="rgba(0,95,115,0.08)" stroke="#005f73" stroke-width="2" />
+        <rect x="340" y="80" width="112" height="18" rx="2" fill="#005f73" />
+        <text x="346" y="93" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#ffffff">SOURCE OF TRUTH</text>
+        <text x="340" y="122" font-family="'Geist', sans-serif" font-size="16" font-weight="700" fill="#0f172a">NetBox Core (v4.7.3)</text>
+        <text x="340" y="142" font-family="'Geist Mono', monospace" font-size="10.5" fill="#334155">netbox.infra.edison.es</text>
+        <text x="340" y="160" font-family="'Geist Mono', monospace" font-size="10.5" fill="#475569">IPAM · DCIM · Plugins · Worker · RDS</text>
+
+        <!-- Node 3: netbox-portal -->
+        <rect x="328" y="220" width="288" height="88" rx="6" fill="#ffffff" />
+        <rect x="328" y="220" width="288" height="88" rx="6" fill="#ffffff" stroke="#0a6c74" stroke-width="1.6" />
+        <rect x="340" y="232" width="96" height="18" rx="2" fill="#0a6c74" />
+        <text x="346" y="245" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#ffffff">UI OPERATIVA</text>
+        <text x="340" y="272" font-family="'Geist', sans-serif" font-size="15" font-weight="600" fill="#0f172a">netbox-portal (NiceGUI)</text>
+        <text x="340" y="292" font-family="'Geist Mono', monospace" font-size="10.5" fill="#475569">portal-stag.infra.edison.es · ECS ARM64</text>
+
+        <!-- Node 4: Freshservice SaaS -->
+        <rect x="732" y="76" width="196" height="92" rx="6" fill="#ffffff" />
+        <rect x="732" y="76" width="196" height="92" rx="6" fill="#f8fafc" stroke="#0a6c74" stroke-width="1.5" />
+        <rect x="744" y="88" width="92" height="18" rx="2" fill="#e2e8f0" />
+        <text x="750" y="101" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#0a6c74">EXTERNO SAAS</text>
+        <text x="744" y="128" font-family="'Geist', sans-serif" font-size="14" font-weight="600" fill="#0f172a">Freshservice CMDB</text>
+        <text x="744" y="148" font-family="'Geist Mono', monospace" font-size="10.5" fill="#475569">Locations · SIMs · Assets</text>
+
+        <!-- Node 5: AWS SESv2 -->
+        <rect x="732" y="220" width="196" height="88" rx="6" fill="#ffffff" />
+        <rect x="732" y="220" width="196" height="88" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.5" />
+        <rect x="744" y="232" width="104" height="18" rx="2" fill="#e2e8f0" />
+        <text x="750" y="245" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#334155">NOTIFICACIONES</text>
+        <text x="744" y="272" font-family="'Geist', sans-serif" font-size="14" font-weight="600" fill="#0f172a">Amazon SESv2</text>
+        <text x="744" y="292" font-family="'Geist Mono', monospace" font-size="10.5" fill="#475569">edison.es · Easy DKIM</text>
+
+        <!-- Legend strip -->
+        <line x1="24" y1="348" x2="936" y2="348" stroke="#cbd5e1" stroke-width="1" />
+        <rect x="24" y="364" width="16" height="12" rx="2" fill="rgba(0,95,115,0.08)" stroke="#005f73" stroke-width="1.5" />
+        <text x="48" y="374" font-family="'Geist', sans-serif" font-size="11.5" fill="#334155">Núcleo SoT (Focal)</text>
+
+        <rect x="196" y="364" width="16" height="12" rx="2" fill="#ffffff" stroke="#0a6c74" stroke-width="1.5" />
+        <text x="220" y="374" font-family="'Geist', sans-serif" font-size="11.5" fill="#334155">Aplicación / SaaS API</text>
+
+        <line x1="384" y1="370" x2="416" y2="370" stroke="#005f73" stroke-width="1.6" marker-end="url(#arrow-accent)" />
+        <text x="424" y="374" font-family="'Geist', sans-serif" font-size="11.5" fill="#334155">Flujo principal</text>
+
+        <line x1="544" y1="370" x2="576" y2="370" stroke="#334155" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrow)" />
+        <text x="584" y="374" font-family="'Geist', sans-serif" font-size="11.5" fill="#334155">Notificación asíncrona</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

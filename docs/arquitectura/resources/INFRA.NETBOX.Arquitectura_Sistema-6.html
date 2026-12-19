@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Infraestructura como Código (Terraform) y Pipelines CI/CD Unificados</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #ffffff;
+      --paper-2: #f8fafc;
+      --ink: #0f172a;
+      --muted: #334155;
+      --soft: #475569;
+      --rule-solid: #cbd5e1;
+      --accent: #005f73;
+      --accent-tint: rgba(0, 95, 115, 0.08);
+      --link: #0a6c74;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Geist', system-ui, -apple-system, sans-serif;
+      padding: 20px;
+    }
+    .page { max-width: 1040px; margin: 0 auto; }
+    .eyebrow {
+      font-family: 'Geist Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--soft);
+      margin-bottom: 4px;
+    }
+    h1 {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 28px;
+      font-weight: 400;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+    .svg-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--rule-solid);
+      border-radius: 8px;
+      background: var(--paper);
+    }
+    svg {
+      display: block;
+      width: 100%;
+      min-width: 1000px;
+      height: auto;
+      background: var(--paper);
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="eyebrow">SECCIÓN 5 · MODELO DE DESPLIEGUE DEL ECOSISTEMA</div>
+    <h1>1 Infraestructura Compartida (Terraform) + 2 Pipelines CI/CD Independientes</h1>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 1000 560" width="1000" height="560" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="arq-cicd-title arq-cicd-desc">
+        <title id="arq-cicd-title">Modelo Unificado de Despliegue: Terraform + CI/CD</title>
+        <desc id="arq-cicd-desc">Tres carriles de despliegue: Carril 1 muestra la infraestructura compartida de Core NetBox y netbox-portal aprovisionada desde netbox-deployment con Terraform local; Carril 2 muestra el pipeline CI/CD OIDC para la imagen edx-netbox-custom con plugins y scripts; Carril 3 muestra el pipeline CI/CD OIDC independiente para edx-netbox-portal.</desc>
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155" />
+          </marker>
+          <marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#005f73" />
+          </marker>
+          <marker id="arrow-link" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0a6c74" />
+          </marker>
+        </defs>
+
+        <rect x="0" y="0" width="1000" height="560" fill="#ffffff" />
+
+        <!-- Lane 1: Shared IaC -->
+        <rect x="20" y="16" width="960" height="148" rx="8" fill="#f8fafc" stroke="#005f73" stroke-width="1.5" />
+        <text x="36" y="38" font-family="'Geist Mono', monospace" font-size="10.5" font-weight="600" fill="#005f73">CARRIL 1 · INFRAESTRUCTURA COMPARTIDA CORE + PORTAL (TERRAFORM LOCAL · NETBOX-DEPLOYMENT)</text>
+
+        <!-- Lane 2: Core Image + Scripts CI/CD -->
+        <rect x="20" y="180" width="960" height="148" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+        <text x="36" y="202" font-family="'Geist Mono', monospace" font-size="10.5" font-weight="600" fill="#334155">CARRIL 2 · PIPELINE IMAGEN CORE + PLUGINS + CUSTOM SCRIPTS (C.GARCIA-SISTROL/NETBOX-DEPLOYMENT)</text>
+
+        <!-- Lane 3: Portal Image CI/CD -->
+        <rect x="20" y="344" width="960" height="148" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+        <text x="36" y="366" font-family="'Geist Mono', monospace" font-size="10.5" font-weight="600" fill="#0a6c74">CARRIL 3 · PIPELINE IMAGEN PORTAL DE OPERACIONES (NEMERT73/NETBOX-PORTAL)</text>
+
+        <!-- CONNECTORS (drawn before boxes) -->
+        <!-- Lane 1 -->
+        <path d="M 212 104 L 272 104" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)" />
+        <rect x="218" y="84" width="48" height="16" fill="#f8fafc" />
+        <text x="242" y="96" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" font-weight="600" fill="#334155">CLI</text>
+
+        <path d="M 464 104 L 524 104" fill="none" stroke="#334155" stroke-width="1.6" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+        <rect x="470" y="84" width="48" height="16" fill="#f8fafc" />
+        <text x="494" y="96" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" font-weight="600" fill="#334155">STATE</text>
+
+        <path d="M 716 104 L 776 104" fill="none" stroke="#005f73" stroke-width="1.6" marker-end="url(#arrow-accent)" />
+        <rect x="722" y="84" width="48" height="16" fill="#f8fafc" />
+        <text x="746" y="96" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" font-weight="600" fill="#005f73">APPLY</text>
+
+        <!-- Lane 2 -->
+        <path d="M 212 268 L 272 268" fill="none" stroke="#005f73" stroke-width="1.6" marker-end="url(#arrow-accent)" />
+        <rect x="218" y="248" width="48" height="16" fill="#f8fafc" />
+        <text x="242" y="260" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" font-weight="600" fill="#005f73">OIDC</text>
+
+        <path d="M 464 268 L 524 268" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)" />
+        <rect x="470" y="248" width="48" height="16" fill="#f8fafc" />
+        <text x="494" y="260" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" font-weight="600" fill="#334155">PUSH</text>
+
+        <path d="M 716 268 L 776 268" fill="none" stroke="#005f73" stroke-width="1.6" marker-end="url(#arrow-accent)" />
+        <rect x="722" y="248" width="48" height="16" fill="#f8fafc" />
+        <text x="746" y="260" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" font-weight="600" fill="#005f73">DEPLOY</text>
+
+        <!-- Lane 3 -->
+        <path d="M 212 432 L 272 432" fill="none" stroke="#0a6c74" stroke-width="1.6" marker-end="url(#arrow-link)" />
+        <rect x="218" y="412" width="48" height="16" fill="#f8fafc" />
+        <text x="242" y="424" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" font-weight="600" fill="#0a6c74">OIDC</text>
+
+        <path d="M 464 432 L 524 432" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)" />
+        <rect x="470" y="412" width="48" height="16" fill="#f8fafc" />
+        <text x="494" y="424" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" font-weight="600" fill="#334155">PUSH</text>
+
+        <path d="M 716 432 L 776 432" fill="none" stroke="#0a6c74" stroke-width="1.6" marker-end="url(#arrow-link)" />
+        <rect x="722" y="412" width="48" height="16" fill="#f8fafc" />
+        <text x="746" y="424" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9" font-weight="600" fill="#0a6c74">DEPLOY</text>
+
+        <!-- LANE 1 NODES -->
+        <rect x="36" y="56" width="176" height="92" rx="6" fill="#ffffff" />
+        <rect x="36" y="56" width="176" height="92" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.5" />
+        <text x="48" y="80" font-family="'Geist', sans-serif" font-size="13.5" font-weight="600" fill="#0f172a">Operador IaC</text>
+        <text x="48" y="100" font-family="'Geist Mono', monospace" font-size="9.5" fill="#334155">environments/stag|prod</text>
+        <text x="48" y="116" font-family="'Geist Mono', monospace" font-size="9.5" fill="#475569">+ modules/portal_service</text>
+        <text x="48" y="132" font-family="'Geist Mono', monospace" font-size="9.5" fill="#475569">ci.yml valida en PR</text>
+
+        <rect x="272" y="56" width="192" height="92" rx="6" fill="#ffffff" />
+        <rect x="272" y="56" width="192" height="92" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.5" />
+        <text x="284" y="80" font-family="'Geist', sans-serif" font-size="13.5" font-weight="600" fill="#0f172a">Terraform CLI Local</text>
+        <text x="284" y="100" font-family="'Geist Mono', monospace" font-size="9.5" fill="#334155">init / plan / apply</text>
+        <text x="284" y="116" font-family="'Geist Mono', monospace" font-size="9.5" fill="#475569">Perfil AWS SSO</text>
+        <text x="284" y="132" font-family="'Geist Mono', monospace" font-size="9.5" fill="#475569">Sin drift en task_def</text>
+
+        <rect x="524" y="56" width="192" height="92" rx="6" fill="#ffffff" />
+        <rect x="524" y="56" width="192" height="92" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.5" />
+        <text x="536" y="80" font-family="'Geist', sans-serif" font-size="13.5" font-weight="600" fill="#0f172a">S3 + DynamoDB</text>
+        <text x="536" y="100" font-family="'Geist Mono', monospace" font-size="9.5" fill="#334155">tfstate-euw1</text>
+        <text x="536" y="116" font-family="'Geist Mono', monospace" font-size="9.5" fill="#475569">tflock (bloqueo)</text>
+        <text x="536" y="132" font-family="'Geist Mono', monospace" font-size="9.5" fill="#475569">Backend remoto único</text>
+
+        <rect x="776" y="56" width="184" height="92" rx="6" fill="#ffffff" />
+        <rect x="776" y="56" width="184" height="92" rx="6" fill="rgba(0,95,115,0.08)" stroke="#005f73" stroke-width="2" />
+        <text x="788" y="80" font-family="'Geist', sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">AWS Core + Portal</text>
+        <text x="788" y="100" font-family="'Geist Mono', monospace" font-size="9.5" fill="#334155">ECS · RDS · ECR · SSM</text>
+        <text x="788" y="116" font-family="'Geist Mono', monospace" font-size="9.5" fill="#475569">OIDC Provider + Roles</text>
+        <text x="788" y="132" font-family="'Geist Mono', monospace" font-size="9.5" fill="#005f73">ignore_changes task_def</text>
+
+        <!-- LANE 2 NODES -->
+        <rect x="36" y="220" width="176" height="92" rx="6" fill="#ffffff" />
+        <rect x="36" y="220" width="176" height="92" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.5" />
+        <text x="48" y="244" font-family="'Geist', sans-serif" font-size="13.5" font-weight="600" fill="#0f172a">docker/ + scripts/</text>
+        <text x="48" y="264" font-family="'Geist Mono', monospace" font-size="9.5" fill="#334155">Dockerfile v4.7.3</text>
+        <text x="48" y="280" font-family="'Geist Mono', monospace" font-size="9.5" fill="#475569">plugins + scripts/*.py</text>
+        <text x="48" y="296" font-family="'Geist Mono', monospace" font-size="9.5" fill="#475569">Fallback: build_and_push</text>
+
+        <rect x="272" y="220" width="192" height="92" rx="6" fill="#ffffff" />
+        <rect x="272" y="220" width="192" height="92" rx="6" fill="#ffffff" stroke="#005f73" stroke-width="1.5" />
+        <text x="284" y="244" font-family="'Geist', sans-serif" font-size="13.5" font-weight="600" fill="#0f172a">GHA + AWS STS</text>
+        <text x="284" y="264" font-family="'Geist Mono', monospace" font-size="9.5" fill="#334155">Secret: AWS_ROLE_ARN</text>
+        <text x="284" y="280" font-family="'Geist Mono', monospace" font-size="9.5" fill="#475569">deploy-stag / deploy-prod</text>
+        <text x="284" y="296" font-family="'Geist Mono', monospace" font-size="9.5" fill="#475569">Environment prod</text>
+
+        <rect x="524" y="220" width="192" height="92" rx="6" fill="#ffffff" />
+        <rect x="524" y="220" width="192" height="92" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.5" />
+        <text x="536" y="244" font-family="'Geist', sans-serif" font-size="13.5" font-weight="600" fill="#0f172a">ECR netbox-custom</text>
+        <text x="536" y="264" font-family="'Geist Mono', monospace" font-size="9.5" fill="#334155">stag-&lt;sha&gt; -&gt; prod-&lt;sha&gt;</text>
+        <text x="536" y="280" font-family="'Geist Mono', monospace" font-size="9.5" fill="#475569">Promoción sin recompilar</text>
+        <text x="536" y="296" font-family="'Geist Mono', monospace" font-size="9.5" fill="#475569">linux/arm64</text>
+
+        <rect x="776" y="220" width="184" height="92" rx="6" fill="#ffffff" />
+        <rect x="776" y="220" width="184" height="92" rx="6" fill="#ffffff" stroke="#005f73" stroke-width="1.5" />
+        <text x="788" y="244" font-family="'Geist', sans-serif" font-size="13.5" font-weight="600" fill="#0f172a">ECS web + worker</text>
+        <text x="788" y="264" font-family="'Geist Mono', monospace" font-size="9.5" fill="#334155">netbox-stag / prod</text>
+        <text x="788" y="280" font-family="'Geist Mono', monospace" font-size="9.5" fill="#475569">redis y bridge intactos</text>
+        <text x="788" y="296" font-family="'Geist Mono', monospace" font-size="9.5" fill="#475569">Scripts actualizados</text>
+
+        <!-- LANE 3 NODES -->
+        <rect x="36" y="384" width="176" height="92" rx="6" fill="#ffffff" />
+        <rect x="36" y="384" width="176" height="92" rx="6" fill="#ffffff" stroke="#0a6c74" stroke-width="1.5" />
+        <text x="48" y="408" font-family="'Geist', sans-serif" font-size="13.5" font-weight="600" fill="#0f172a">App NiceGUI</text>
+        <text x="48" y="428" font-family="'Geist Mono', monospace" font-size="9.5" fill="#334155">nemert73/netbox-portal</text>
+        <text x="48" y="444" font-family="'Geist Mono', monospace" font-size="9.5" fill="#475569">Ramas stag y main</text>
+        <text x="48" y="460" font-family="'Geist Mono', monospace" font-size="9.5" fill="#475569">Buildx QEMU ARM64</text>
+
+        <rect x="272" y="384" width="192" height="92" rx="6" fill="#ffffff" />
+        <rect x="272" y="384" width="192" height="92" rx="6" fill="#ffffff" stroke="#0a6c74" stroke-width="1.5" />
+        <text x="284" y="408" font-family="'Geist', sans-serif" font-size="13.5" font-weight="600" fill="#0f172a">GHA + AWS STS</text>
+        <text x="284" y="428" font-family="'Geist Mono', monospace" font-size="9.5" fill="#334155">Secret: AWS_ROLE_ARN</text>
+        <text x="284" y="444" font-family="'Geist Mono', monospace" font-size="9.5" fill="#475569">Sin keys estáticas</text>
+        <text x="284" y="460" font-family="'Geist Mono', monospace" font-size="9.5" fill="#475569">paths-ignore *.md</text>
+
+        <rect x="524" y="384" width="192" height="92" rx="6" fill="#ffffff" />
+        <rect x="524" y="384" width="192" height="92" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.5" />
+        <text x="536" y="408" font-family="'Geist', sans-serif" font-size="13.5" font-weight="600" fill="#0f172a">ECR netbox-portal</text>
+        <text x="536" y="428" font-family="'Geist Mono', monospace" font-size="9.5" fill="#334155">Compartido stag / prod</text>
+        <text x="536" y="444" font-family="'Geist Mono', monospace" font-size="9.5" fill="#475569">Scan on push · 10 imgs</text>
+        <text x="536" y="460" font-family="'Geist Mono', monospace" font-size="9.5" fill="#475569">linux/arm64</text>
+
+        <rect x="776" y="384" width="184" height="92" rx="6" fill="#ffffff" />
+        <rect x="776" y="384" width="184" height="92" rx="6" fill="#ffffff" stroke="#0a6c74" stroke-width="1.5" />
+        <text x="788" y="408" font-family="'Geist', sans-serif" font-size="13.5" font-weight="600" fill="#0f172a">ECS Portal</text>
+        <text x="788" y="428" font-family="'Geist Mono', monospace" font-size="9.5" fill="#334155">stag activo / prod #16</text>
+        <text x="788" y="444" font-family="'Geist Mono', monospace" font-size="9.5" fill="#475569">UpdateService rolling</text>
+        <text x="788" y="460" font-family="'Geist Mono', monospace" font-size="9.5" fill="#475569">/healthz verificado</text>
+
+        <!-- Legend strip -->
+        <line x1="20" y1="512" x2="980" y2="512" stroke="#cbd5e1" stroke-width="1" />
+        <rect x="20" y="528" width="16" height="12" rx="2" fill="rgba(0,95,115,0.08)" stroke="#005f73" stroke-width="1.5" />
+        <text x="44" y="538" font-family="'Geist', sans-serif" font-size="11.5" fill="#334155">Infraestructura AWS compartida (Focal)</text>
+
+        <rect x="308" y="528" width="16" height="12" rx="2" fill="#ffffff" stroke="#005f73" stroke-width="1.5" />
+        <text x="332" y="538" font-family="'Geist', sans-serif" font-size="11.5" fill="#334155">Pipeline Core + Scripts</text>
+
+        <rect x="504" y="528" width="16" height="12" rx="2" fill="#ffffff" stroke="#0a6c74" stroke-width="1.5" />
+        <text x="528" y="538" font-family="'Geist', sans-serif" font-size="11.5" fill="#334155">Pipeline Portal (NiceGUI)</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal de Operaciones (netbox-portal) — Topología y Runtime AWS ECS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #ffffff;
+      --paper-2: #f8fafc;
+      --ink: #0f172a;
+      --muted: #334155;
+      --soft: #475569;
+      --rule-solid: #cbd5e1;
+      --accent: #005f73;
+      --accent-tint: rgba(0, 95, 115, 0.08);
+      --link: #0a6c74;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Geist', system-ui, -apple-system, sans-serif;
+      padding: 20px;
+    }
+    .page { max-width: 1040px; margin: 0 auto; }
+    .eyebrow {
+      font-family: 'Geist Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--soft);
+      margin-bottom: 4px;
+    }
+    h1 {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 28px;
+      font-weight: 400;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+    .svg-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--rule-solid);
+      border-radius: 8px;
+      background: var(--paper);
+    }
+    svg {
+      display: block;
+      width: 100%;
+      min-width: 1000px;
+      height: auto;
+      background: var(--paper);
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="eyebrow">SECCIÓN 3.1 · PORTAL DE OPERACIONES (ARQUITECTURA RUNTIME)</div>
+    <h1>netbox-portal — Topología de Componentes en AWS ECS (ARM64)</h1>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 1000 460" width="1000" height="460" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="arq-prt-rt-title arq-prt-rt-desc">
+        <title id="arq-prt-rt-title">netbox-portal — Topología Runtime AWS ECS</title>
+        <desc id="arq-prt-rt-desc">Arquitectura runtime de netbox-portal en ECS EC2 ARM64 modo host (:8085), autenticado vía ALB y Microsoft Entra ID OIDC, consumiendo secretos y tokens RBAC desde AWS SSM Parameter Store, volumen host /app/data, CloudWatch Logs y API REST de NetBox.</desc>
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155" />
+          </marker>
+          <marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#005f73" />
+          </marker>
+          <marker id="arrow-link" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0a6c74" />
+          </marker>
+        </defs>
+
+        <rect x="0" y="0" width="1000" height="460" fill="#ffffff" />
+
+        <!-- ECS Host Boundary -->
+        <rect x="348" y="24" width="320" height="364" rx="8" fill="#f8fafc" stroke="#005f73" stroke-width="1.5" stroke-dasharray="6 4" />
+        <text x="364" y="46" font-family="'Geist Mono', monospace" font-size="10.5" font-weight="600" fill="#005f73">ECS TASK: NETBOX-PORTAL (ARM64 · HOST)</text>
+
+        <!-- CONNECTORS (all orthogonal, drawn before nodes) -->
+        <!-- Operador -> ALB+Entra -->
+        <path d="M 116 172 L 116 256" fill="none" stroke="#0a6c74" stroke-width="1.6" marker-end="url(#arrow-link)" />
+        <rect x="124" y="204" width="84" height="16" fill="#ffffff" />
+        <text x="166" y="216" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#0a6c74">HTTPS / OIDC</text>
+
+        <!-- ALB+Entra -> netbox-portal -->
+        <path d="M 208 312 L 284 312 Q 292 312 292 304 L 292 140 Q 292 132 300 132 L 380 132" fill="none" stroke="#005f73" stroke-width="1.6" marker-end="url(#arrow-accent)" />
+        <rect x="240" y="208" width="96" height="16" fill="#ffffff" />
+        <text x="288" y="220" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#005f73">JWT ROLES :8085</text>
+
+        <!-- netbox-portal -> NetBox REST API (vertical inside host) -->
+        <path d="M 508 200 L 508 264" fill="none" stroke="#005f73" stroke-width="1.6" marker-end="url(#arrow-accent)" />
+        <rect x="516" y="224" width="128" height="16" fill="#f8fafc" />
+        <text x="580" y="236" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#005f73">API TOKEN POR ROL</text>
+
+        <!-- SSM -> netbox-portal (right top) -->
+        <path d="M 760 88 L 636 88" fill="none" stroke="#0a6c74" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow-link)" />
+        <rect x="676" y="66" width="68" height="16" fill="#ffffff" />
+        <text x="710" y="78" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#0a6c74">SECRETS</text>
+
+        <!-- netbox-portal -> EBS /app/data (right middle) -->
+        <path d="M 636 168 L 760 168" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrow)" />
+        <rect x="676" y="146" width="68" height="16" fill="#ffffff" />
+        <text x="710" y="158" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#334155">VOLUMEN</text>
+
+        <!-- netbox-portal -> CloudWatch (right bottom) -->
+        <path d="M 636 192 L 700 192 Q 708 192 708 200 L 708 308 Q 708 316 716 316 L 760 316" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrow)" />
+        <rect x="676" y="252" width="64" height="16" fill="#ffffff" />
+        <text x="708" y="264" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#334155">AWSLOGS</text>
+
+        <!-- LEFT NODES -->
+        <rect x="24" y="68" width="184" height="104" rx="6" fill="#ffffff" />
+        <rect x="24" y="68" width="184" height="104" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.5" />
+        <rect x="36" y="80" width="76" height="18" rx="2" fill="#e2e8f0" />
+        <text x="42" y="93" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#334155">USUARIO</text>
+        <text x="36" y="120" font-family="'Geist', sans-serif" font-size="14" font-weight="600" fill="#0f172a">Equipo IT / Red</text>
+        <text x="36" y="138" font-family="'Geist Mono', monospace" font-size="9.5" fill="#334155">portal-stag.infra</text>
+        <text x="36" y="154" font-family="'Geist Mono', monospace" font-size="9.5" fill="#475569">.edison.es</text>
+
+        <rect x="24" y="256" width="184" height="112" rx="6" fill="#ffffff" />
+        <rect x="24" y="256" width="184" height="112" rx="6" fill="#f8fafc" stroke="#0a6c74" stroke-width="1.5" />
+        <rect x="36" y="268" width="104" height="18" rx="2" fill="#e2e8f0" />
+        <text x="42" y="281" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#0a6c74">AUTH + INGRESS</text>
+        <text x="36" y="308" font-family="'Geist', sans-serif" font-size="14" font-weight="600" fill="#0f172a">ALB + Entra OIDC</text>
+        <text x="36" y="326" font-family="'Geist Mono', monospace" font-size="9.5" fill="#334155">OIDC v2.0 · Claim roles</text>
+        <text x="36" y="342" font-family="'Geist Mono', monospace" font-size="9.5" fill="#475569">viewer · operator · admin</text>
+        <text x="36" y="358" font-family="'Geist Mono', monospace" font-size="9.5" fill="#475569">/auth/callback</text>
+
+        <!-- CENTER ECS NODES -->
+        <!-- netbox-portal (FOCAL) -->
+        <rect x="380" y="68" width="256" height="132" rx="6" fill="#ffffff" />
+        <rect x="380" y="68" width="256" height="132" rx="6" fill="rgba(0,95,115,0.08)" stroke="#005f73" stroke-width="2" />
+        <rect x="392" y="80" width="124" height="18" rx="2" fill="#005f73" />
+        <text x="398" y="93" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#ffffff">NICEGUI APP :8085</text>
+        <text x="392" y="122" font-family="'Geist', sans-serif" font-size="16" font-weight="700" fill="#0f172a">netbox-portal</text>
+        <text x="392" y="140" font-family="'Geist Mono', monospace" font-size="10" fill="#334155">edx-netbox-portal (ARM64)</text>
+        <text x="392" y="156" font-family="'Geist Mono', monospace" font-size="10" fill="#475569">256 CPU · 512 MB · Essential</text>
+        <text x="392" y="172" font-family="'Geist Mono', monospace" font-size="10" fill="#475569">RBAC · Auditoría · /healthz</text>
+        <text x="392" y="188" font-family="'Geist Mono', monospace" font-size="10" fill="#475569">AUTH_MODE=oidc</text>
+
+        <!-- NetBox REST API (same host 127.0.0.1:8080) -->
+        <rect x="380" y="264" width="256" height="104" rx="6" fill="#ffffff" />
+        <rect x="380" y="264" width="256" height="104" rx="6" fill="#ffffff" stroke="#005f73" stroke-width="1.5" />
+        <rect x="392" y="276" width="112" height="18" rx="2" fill="#e2e8f0" />
+        <text x="398" y="289" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#005f73">BACKEND SOT</text>
+        <text x="392" y="316" font-family="'Geist', sans-serif" font-size="14.5" font-weight="600" fill="#0f172a">NetBox API REST</text>
+        <text x="392" y="334" font-family="'Geist Mono', monospace" font-size="10" fill="#334155">http://127.0.0.1:8080</text>
+        <text x="392" y="350" font-family="'Geist Mono', monospace" font-size="10" fill="#475569">Mismo host EC2 (loopback)</text>
+
+        <!-- RIGHT NODES (3 AWS / Host dependencies) -->
+        <rect x="760" y="44" width="216" height="84" rx="6" fill="#ffffff" />
+        <rect x="760" y="44" width="216" height="84" rx="6" fill="#f8fafc" stroke="#0a6c74" stroke-width="1.5" />
+        <rect x="772" y="54" width="108" height="16" rx="2" fill="#e2e8f0" />
+        <text x="778" y="66" font-family="'Geist Mono', monospace" font-size="9" font-weight="600" fill="#0a6c74">SSM PARAMETERS</text>
+        <text x="772" y="88" font-family="'Geist', sans-serif" font-size="13.5" font-weight="600" fill="#0f172a">AWS SSM Store</text>
+        <text x="772" y="104" font-family="'Geist Mono', monospace" font-size="9.5" fill="#334155">Tokens RBAC (ro/op/adm)</text>
+        <text x="772" y="118" font-family="'Geist Mono', monospace" font-size="9.5" fill="#475569">app_secret · oidc_secret</text>
+
+        <rect x="760" y="148" width="216" height="84" rx="6" fill="#ffffff" />
+        <rect x="760" y="148" width="216" height="84" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.5" />
+        <rect x="772" y="158" width="100" height="16" rx="2" fill="#e2e8f0" />
+        <text x="778" y="170" font-family="'Geist Mono', monospace" font-size="9" font-weight="600" fill="#334155">EBS HOST_PATH</text>
+        <text x="772" y="192" font-family="'Geist', sans-serif" font-size="13.5" font-weight="600" fill="#0f172a">Volumen Portal</text>
+        <text x="772" y="208" font-family="'Geist Mono', monospace" font-size="9.5" fill="#334155">/var/lib/netbox-portal-data</text>
+        <text x="772" y="222" font-family="'Geist Mono', monospace" font-size="9.5" fill="#475569">/app/data (prefs JSON)</text>
+
+        <rect x="760" y="276" width="216" height="84" rx="6" fill="#ffffff" />
+        <rect x="760" y="276" width="216" height="84" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.5" />
+        <rect x="772" y="286" width="108" height="16" rx="2" fill="#e2e8f0" />
+        <text x="778" y="298" font-family="'Geist Mono', monospace" font-size="9" font-weight="600" fill="#334155">OBSERVABILIDAD</text>
+        <text x="772" y="320" font-family="'Geist', sans-serif" font-size="13.5" font-weight="600" fill="#0f172a">CloudWatch Logs</text>
+        <text x="772" y="336" font-family="'Geist Mono', monospace" font-size="9.5" fill="#334155">driver: awslogs</text>
+        <text x="772" y="350" font-family="'Geist Mono', monospace" font-size="9.5" fill="#475569">prefijo: netbox-portal</text>
+
+        <!-- Legend strip -->
+        <line x1="24" y1="412" x2="976" y2="412" stroke="#cbd5e1" stroke-width="1" />
+        <rect x="24" y="428" width="16" height="12" rx="2" fill="rgba(0,95,115,0.08)" stroke="#005f73" stroke-width="1.5" />
+        <text x="48" y="438" font-family="'Geist', sans-serif" font-size="11.5" fill="#334155">Aplicación Portal (Focal)</text>
+
+        <rect x="220" y="428" width="16" height="12" rx="2" fill="#f8fafc" stroke="#005f73" stroke-width="1.5" stroke-dasharray="4 2" />
+        <text x="244" y="438" font-family="'Geist', sans-serif" font-size="11.5" fill="#334155">Límite Host EC2 (127.0.0.1)</text>
+
+        <line x1="436" y1="434" x2="468" y2="434" stroke="#005f73" stroke-width="1.6" marker-end="url(#arrow-accent)" />
+        <text x="476" y="438" font-family="'Geist', sans-serif" font-size="11.5" fill="#334155">Tráfico operativo</text>
+
+        <line x1="604" y1="434" x2="636" y2="434" stroke="#334155" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrow)" />
+        <text x="644" y="438" font-family="'Geist', sans-serif" font-size="11.5" fill="#334155">Secretos / Volumen / Logs</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

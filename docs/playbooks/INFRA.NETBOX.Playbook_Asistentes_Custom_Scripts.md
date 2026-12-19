@@ -133,4 +133,4 @@ Los asistentes se encuentran operativos y agrupados por dominio funcional en:
 - **`ipam_01_quick_allocate`**: [https://netbox.infra.edison.es/extras/scripts/6/](https://netbox.infra.edison.es/extras/scripts/6/)
 - **Catálogo Completo**: [https://netbox.infra.edison.es/extras/scripts/](https://netbox.infra.edison.es/extras/scripts/)
 
-Para la operativa diaria en GUI consultar también el [Manual Operativo del Equipo](../INFRA.NETBOX.Manual_Operativo_Equipo.md).
+Para la operativa diaria en GUI consultar también el [Manual Operativo del Equipo](../guias/INFRA.NETBOX.Manual_Operativo_Equipo.md).

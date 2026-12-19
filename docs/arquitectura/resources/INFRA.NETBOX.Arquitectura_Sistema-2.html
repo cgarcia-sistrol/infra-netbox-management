@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Core NetBox — Topología AWS ECS (Task netbox-prod)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #ffffff;
+      --paper-2: #f8fafc;
+      --ink: #0f172a;
+      --muted: #334155;
+      --soft: #475569;
+      --rule-solid: #cbd5e1;
+      --accent: #005f73;
+      --accent-tint: rgba(0, 95, 115, 0.08);
+      --link: #0a6c74;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Geist', system-ui, -apple-system, sans-serif;
+      padding: 20px;
+    }
+    .page { max-width: 1040px; margin: 0 auto; }
+    .eyebrow {
+      font-family: 'Geist Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--soft);
+      margin-bottom: 4px;
+    }
+    h1 {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 28px;
+      font-weight: 400;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+    .svg-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--rule-solid);
+      border-radius: 8px;
+      background: var(--paper);
+    }
+    svg {
+      display: block;
+      width: 100%;
+      min-width: 1000px;
+      height: auto;
+      background: var(--paper);
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="eyebrow">SECCIÓN 1.2 · INFRAESTRUCTURA AWS ECS (ARM64)</div>
+    <h1>Core NetBox — Topología de Contenedores y Persistencia</h1>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 1000 480" width="1000" height="480" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="arq-core-title arq-core-desc">
+        <title id="arq-core-title">Core NetBox — Topología AWS ECS</title>
+        <desc id="arq-core-desc">Despliegue de la Task Definition netbox-prod en EC2 t4g.medium ARM64 en modo host con los contenedores netbox-web, redis con persistencia AOF en EBS, netbox-worker y freshservice-bridge, conectados a ALB, RDS PostgreSQL 16.9 y Route 53 privado.</desc>
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155" />
+          </marker>
+          <marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#005f73" />
+          </marker>
+          <marker id="arrow-link" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0a6c74" />
+          </marker>
+        </defs>
+
+        <rect x="0" y="0" width="1000" height="480" fill="#ffffff" />
+
+        <!-- ECS Host Boundary -->
+        <rect x="248" y="24" width="516" height="384" rx="8" fill="#f8fafc" stroke="#005f73" stroke-width="1.5" stroke-dasharray="6 4" />
+        <text x="264" y="46" font-family="'Geist Mono', monospace" font-size="10.5" font-weight="600" fill="#005f73">ECS TASK: NETBOX-PROD · EC2 T4G.MEDIUM ARM64 (HOST MODE · 1920 CPU / 2560 MB)</text>
+
+        <!-- CONNECTORS (all orthogonal, drawn before boxes) -->
+        <!-- ALB -> netbox-web -->
+        <path d="M 200 124 L 272 124" fill="none" stroke="#0a6c74" stroke-width="1.6" marker-end="url(#arrow-link)" />
+        <rect x="208" y="102" width="56" height="16" fill="#ffffff" />
+        <text x="236" y="114" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#0a6c74">:8080</text>
+
+        <!-- netbox-web <-> RDS -->
+        <path d="M 320 184 L 320 220 Q 320 228 312 228 L 116 228 Q 108 228 108 236 L 108 272" fill="none" stroke="#005f73" stroke-width="1.6" marker-start="url(#arrow-accent)" marker-end="url(#arrow-accent)" />
+        <rect x="164" y="206" width="84" height="16" fill="#ffffff" />
+        <text x="206" y="218" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#005f73">PGSQL :5432</text>
+
+        <!-- netbox-web -> redis -->
+        <path d="M 484 124 L 544 124" fill="none" stroke="#005f73" stroke-width="1.6" marker-end="url(#arrow-accent)" />
+        <rect x="492" y="102" width="44" height="16" fill="#f8fafc" />
+        <text x="514" y="114" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#005f73">ENCOLA</text>
+
+        <!-- redis -> netbox-worker -->
+        <path d="M 604 184 L 604 224 Q 604 232 596 232 L 388 232 Q 380 232 380 240 L 380 272" fill="none" stroke="#005f73" stroke-width="1.6" marker-end="url(#arrow-accent)" />
+        <rect x="464" y="210" width="60" height="16" fill="#f8fafc" />
+        <text x="494" y="222" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#005f73">CONSUME</text>
+
+        <!-- netbox-worker -> bridge -->
+        <path d="M 484 328 L 544 328" fill="none" stroke="#0a6c74" stroke-width="1.6" marker-end="url(#arrow-link)" />
+        <rect x="492" y="306" width="44" height="16" fill="#f8fafc" />
+        <text x="514" y="318" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#0a6c74">:8081</text>
+
+        <!-- redis -> EBS AOF (external right top) -->
+        <path d="M 740 124 L 800 124" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrow)" />
+        <rect x="748" y="102" width="44" height="16" fill="#ffffff" />
+        <text x="770" y="114" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#334155">AOF</text>
+
+        <!-- bridge -> Egress / Route 53 (external right bottom) -->
+        <path d="M 740 328 L 800 328" fill="none" stroke="#0a6c74" stroke-width="1.6" marker-end="url(#arrow-link)" />
+        <rect x="746" y="306" width="48" height="16" fill="#ffffff" />
+        <text x="770" y="318" text-anchor="middle" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#0a6c74">EGRESS</text>
+
+        <!-- NODES -->
+        <!-- Left 1: ALB + Entra ID -->
+        <rect x="24" y="76" width="176" height="96" rx="6" fill="#ffffff" />
+        <rect x="24" y="76" width="176" height="96" rx="6" fill="#f8fafc" stroke="#0a6c74" stroke-width="1.5" />
+        <rect x="36" y="88" width="84" height="18" rx="2" fill="#e2e8f0" />
+        <text x="42" y="101" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#0a6c74">INGRESS HTTPS</text>
+        <text x="36" y="128" font-family="'Geist', sans-serif" font-size="14" font-weight="600" fill="#0f172a">ALB + Entra ID</text>
+        <text x="36" y="146" font-family="'Geist Mono', monospace" font-size="10" fill="#475569">edx-networking</text>
+        <text x="36" y="162" font-family="'Geist Mono', monospace" font-size="10" fill="#475569">SSO SAML · WAF</text>
+
+        <!-- Left 2: RDS PostgreSQL -->
+        <rect x="24" y="272" width="176" height="112" rx="6" fill="#ffffff" />
+        <rect x="24" y="272" width="176" height="112" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.5" />
+        <rect x="36" y="284" width="96" height="18" rx="2" fill="#e2e8f0" />
+        <text x="42" y="297" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#334155">BASE DE DATOS</text>
+        <text x="36" y="324" font-family="'Geist', sans-serif" font-size="14" font-weight="600" fill="#0f172a">RDS PostgreSQL</text>
+        <text x="36" y="342" font-family="'Geist Mono', monospace" font-size="10" fill="#334155">v16.9 · netbox-prod-db</text>
+        <text x="36" y="358" font-family="'Geist Mono', monospace" font-size="10" fill="#475569">db.t4g.small Single-AZ</text>
+        <text x="36" y="374" font-family="'Geist Mono', monospace" font-size="10" fill="#475569">Backup 7 días</text>
+
+        <!-- ECS 1: netbox-web (FOCAL) -->
+        <rect x="272" y="68" width="212" height="116" rx="6" fill="#ffffff" />
+        <rect x="272" y="68" width="212" height="116" rx="6" fill="rgba(0,95,115,0.08)" stroke="#005f73" stroke-width="2" />
+        <rect x="284" y="80" width="96" height="18" rx="2" fill="#005f73" />
+        <text x="290" y="93" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#ffffff">CORE WEB :8080</text>
+        <text x="284" y="120" font-family="'Geist', sans-serif" font-size="15" font-weight="700" fill="#0f172a">netbox-web</text>
+        <text x="284" y="138" font-family="'Geist Mono', monospace" font-size="10" fill="#334155">edx-netbox-custom</text>
+        <text x="284" y="154" font-family="'Geist Mono', monospace" font-size="10" fill="#475569">1024 CPU · 1536 MB</text>
+        <text x="284" y="170" font-family="'Geist Mono', monospace" font-size="10" fill="#475569">Essential · Event Rules</text>
+
+        <!-- ECS 2: redis -->
+        <rect x="544" y="68" width="196" height="116" rx="6" fill="#ffffff" />
+        <rect x="544" y="68" width="196" height="116" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.5" />
+        <rect x="556" y="80" width="92" height="18" rx="2" fill="#e2e8f0" />
+        <text x="562" y="93" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#334155">COLA RQ :6379</text>
+        <text x="556" y="120" font-family="'Geist', sans-serif" font-size="15" font-weight="600" fill="#0f172a">redis (7-alpine)</text>
+        <text x="556" y="138" font-family="'Geist Mono', monospace" font-size="10" fill="#334155">Caché + Broker RQ</text>
+        <text x="556" y="154" font-family="'Geist Mono', monospace" font-size="10" fill="#475569">256 CPU · 256 MB</text>
+        <text x="556" y="170" font-family="'Geist Mono', monospace" font-size="10" fill="#475569">Essential · --appendonly</text>
+
+        <!-- ECS 3: netbox-worker -->
+        <rect x="272" y="272" width="212" height="112" rx="6" fill="#ffffff" />
+        <rect x="272" y="272" width="212" height="112" rx="6" fill="#ffffff" stroke="#005f73" stroke-width="1.5" />
+        <rect x="284" y="284" width="104" height="18" rx="2" fill="#e2e8f0" />
+        <text x="290" y="297" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#005f73">WORKER RQ</text>
+        <text x="284" y="324" font-family="'Geist', sans-serif" font-size="15" font-weight="600" fill="#0f172a">netbox-worker</text>
+        <text x="284" y="342" font-family="'Geist Mono', monospace" font-size="10" fill="#334155">512 CPU · 512 MB</text>
+        <text x="284" y="358" font-family="'Geist Mono', monospace" font-size="10" fill="#475569">Custom Scripts diarios</text>
+        <text x="284" y="374" font-family="'Geist Mono', monospace" font-size="10" fill="#475569">Envío Webhooks HMAC</text>
+
+        <!-- ECS 4: freshservice-bridge -->
+        <rect x="544" y="272" width="196" height="112" rx="6" fill="#ffffff" />
+        <rect x="544" y="272" width="196" height="112" rx="6" fill="#ffffff" stroke="#0a6c74" stroke-width="1.5" />
+        <rect x="556" y="284" width="100" height="18" rx="2" fill="#e2e8f0" />
+        <text x="562" y="297" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#0a6c74">SIDECAR :8081</text>
+        <text x="556" y="324" font-family="'Geist', sans-serif" font-size="14" font-weight="600" fill="#0f172a">freshservice-bridge</text>
+        <text x="556" y="342" font-family="'Geist Mono', monospace" font-size="10" fill="#334155">FastAPI ARM64</text>
+        <text x="556" y="358" font-family="'Geist Mono', monospace" font-size="10" fill="#475569">128 CPU · 256 MB</text>
+        <text x="556" y="374" font-family="'Geist Mono', monospace" font-size="10" fill="#475569">Solo 127.0.0.1 (no SG)</text>
+
+        <!-- Right 1: EBS Host Volume -->
+        <rect x="800" y="76" width="176" height="96" rx="6" fill="#ffffff" />
+        <rect x="800" y="76" width="176" height="96" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.5" />
+        <rect x="812" y="88" width="96" height="18" rx="2" fill="#e2e8f0" />
+        <text x="818" y="101" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#334155">EBS HOST_PATH</text>
+        <text x="812" y="128" font-family="'Geist', sans-serif" font-size="14" font-weight="600" fill="#0f172a">Volumen Redis</text>
+        <text x="812" y="146" font-family="'Geist Mono', monospace" font-size="9.5" fill="#475569">/var/lib/netbox-redis</text>
+        <text x="812" y="162" font-family="'Geist Mono', monospace" font-size="9.5" fill="#475569">Montado en /data ($0)</text>
+
+        <!-- Right 2: Route 53 + Egress -->
+        <rect x="800" y="272" width="176" height="112" rx="6" fill="#ffffff" />
+        <rect x="800" y="272" width="176" height="112" rx="6" fill="#f8fafc" stroke="#0a6c74" stroke-width="1.5" />
+        <rect x="812" y="284" width="96" height="18" rx="2" fill="#e2e8f0" />
+        <text x="818" y="297" font-family="'Geist Mono', monospace" font-size="9.5" font-weight="600" fill="#0a6c74">RED Y SALIDA</text>
+        <text x="812" y="324" font-family="'Geist', sans-serif" font-size="14" font-weight="600" fill="#0f172a">DNS + Egress $0</text>
+        <text x="812" y="342" font-family="'Geist Mono', monospace" font-size="9.5" fill="#334155">netbox.internal -&gt; lo</text>
+        <text x="812" y="358" font-family="'Geist Mono', monospace" font-size="9.5" fill="#475569">IP pública EC2 directa</text>
+        <text x="812" y="374" font-family="'Geist Mono', monospace" font-size="9.5" fill="#475569">Freshservice · SESv2</text>
+
+        <!-- Legend strip -->
+        <line x1="24" y1="428" x2="976" y2="428" stroke="#cbd5e1" stroke-width="1" />
+        <rect x="24" y="444" width="16" height="12" rx="2" fill="rgba(0,95,115,0.08)" stroke="#005f73" stroke-width="1.5" />
+        <text x="48" y="454" font-family="'Geist', sans-serif" font-size="11.5" fill="#334155">Contenedor principal (Focal)</text>
+
+        <rect x="244" y="444" width="16" height="12" rx="2" fill="#ffffff" stroke="#334155" stroke-width="1.5" />
+        <text x="268" y="454" font-family="'Geist', sans-serif" font-size="11.5" fill="#334155">Contenedor / Almacenamiento</text>
+
+        <rect x="476" y="444" width="16" height="12" rx="2" fill="#f8fafc" stroke="#005f73" stroke-width="1.5" stroke-dasharray="4 2" />
+        <text x="500" y="454" font-family="'Geist', sans-serif" font-size="11.5" fill="#334155">Límite Task ECS (127.0.0.1)</text>
+
+        <line x1="704" y1="450" x2="736" y2="450" stroke="#334155" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrow)" />
+        <text x="744" y="454" font-family="'Geist', sans-serif" font-size="11.5" fill="#334155">Montaje volumen host</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
