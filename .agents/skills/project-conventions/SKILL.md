@@ -1,17 +1,11 @@
 ---
 name: project-conventions
+schema_version: 2
 description: Convenciones locales y taxonomía de carpetas para el proyecto infra-netbox-management.
 ---
-
 # Convenciones Locales del Proyecto: infra-netbox-management
 
 Directrices de ubicación, metadatos documentales y taxonomía para artefactos, código fuente y documentación en este espacio de trabajo. Este repositorio actúa como **fuente de verdad documental** del workspace multi-repositorio `infra-netbox-management.code-workspace` (`infra-netbox-management`, `netbox-deployment`, `netbox-portal`).
-
-## Metadatos del Proyecto (`document-creator`)
-
-- `DOC_PREFIX`: `INFRA.NETBOX`
-- `CONFLUENCE_SPACE`: `MYCFLE`
-- `FRESHSERVICE_FOLDER_ID`: `53000044362`
 
 ## Taxonomía de Carpetas Estándar
 
@@ -37,3 +31,16 @@ Directrices de ubicación, metadatos documentales y taxonomía para artefactos, 
 - **Scripts operacionales**: Colocar scripts ejecutables auxiliares en `scripts/`.
 - **Tests**: Ubicar pruebas y fixtures bajo `tests/`.
 - **Raíz limpia**: Mantener la raíz libre de archivos temporales o scripts sueltos.
+
+---
+
+## Parámetros Documentales (Metadatos para `document-creator`)
+
+| Parámetro | Valor | Descripción |
+| :--- | :--- | :--- |
+| `DOC_PREFIX` | `INFRA.NETBOX` | Prefijo para nombres de archivo y códigos de documento |
+| `DOC_TARGET_DIR` | `docs/` | Carpeta de salida para documentos generales y guías técnicas |
+| `PLAYBOOK_TARGET_DIR` | `docs/playbooks/` | Carpeta de salida para playbooks y procedimientos operativos |
+| `INPUTS_TARGET_DIR` | `inputs/` | Carpeta para documentación y archivos de referencia recibidos |
+| `CONFLUENCE_SPACE` | `MYCFLE` | Espacio de Confluence Cloud por defecto para publicación |
+| `FRESHSERVICE_FOLDER_ID` | `53000044362` | ID de carpeta en Freshservice KB por defecto |
